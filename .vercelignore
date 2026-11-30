@@ -1,0 +1,7 @@
+*.app
+.DS_Store
+data/cache.json
+data/prefs.json
+data/server.log
+dist-cn/
+server.js

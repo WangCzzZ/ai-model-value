@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI 模型实战性价比分析</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 极简顶部导航 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1 class="app-title">AI 模型性价比分析</h1>
+        <div class="source-switcher" id="sourceSwitcher" role="tablist" aria-label="评测数据源切换">
+          <button class="source-btn active" data-source="aa" type="button">AA 榜</button>
+          <button class="source-btn" data-source="modeldial" type="button">ModelDial 编程榜</button>
+        </div>
+        <span class="meta-divider desktop-only">·</span>
+        <span class="meta-text desktop-only" id="metaUpdatedAt">更新于 --</span>
+        <span class="meta-divider desktop-only">·</span>
+        <span class="meta-text desktop-only" id="metaModelCount">-- 个档位</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnOpenGuide" class="btn btn-subtle" type="button">使用指南</button>
+        <button id="btnOpenCompare" class="btn btn-compare" type="button">
+          <span>全榜横评</span>
+          <span class="count-dot" id="compareCountBadge" hidden>0</span>
+        </button>
+        <button id="btnRefresh" class="btn btn-subtle" type="button">
+          <span class="btn-spinner" id="refreshSpinner" hidden></span>
+          <span id="refreshBtnText">更新数据</span>
+        </button>
+        <button id="btnShutdown" class="btn btn-text" type="button">关闭后台</button>
+      </div>
+    </header>
+
+    <!-- 榜单标签栏 -->
+    <nav class="bench-tabs" id="benchTabs" aria-label="评测榜单"></nav>
+
+    <!-- 主体工作区 -->
+    <main class="workspace">
+      <!-- 手机端侧边栏遮罩 -->
+      <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+      <!-- 左侧极简选模栏 -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <div class="sidebar-head">
+            <div class="sidebar-tabs" id="sidebarTabs" role="tablist">
+              <button class="sidebar-tab active" data-stab="all" type="button">全部模型</button>
+              <button class="sidebar-tab" data-stab="selected" type="button">已选 <span class="stab-count" id="selectedCounter">0款·0档</span></button>
+            </div>
+            <div class="sidebar-head-ops">
+              <button id="btnClearSelected" class="link-btn" type="button">清空</button>
+              <button id="btnCloseMobileSidebar" class="mobile-only icon-btn" type="button" title="关闭模型栏">×</button>
+            </div>
+          </div>
+
+          <div class="search-wrap">
+            <input
+              type="text"
+              id="modelSearch"
+              placeholder="搜索模型名或档位..."
+              autocomplete="off"
+            />
+            <button id="btnClearSearch" class="search-clear" type="button" hidden>×</button>
+          </div>
+
+          <div class="filter-toggles" id="filterTogglesRow">
+            <label class="toggle-item">
+              <input type="checkbox" id="chkShowOlder" />
+              <span>显示 6 个月前模型</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="chkShowOtherBrands" />
+              <span>显示其他公司</span>
+            </label>
+          </div>
+
+          <div class="emphasis-bar" id="emphasisBar" hidden>
+            <span id="emphasisHint">已强调 0 项（点击模型或档位可多选强调）</span>
+            <button id="btnClearEmphasis" class="link-btn" type="button">取消强调</button>
+          </div>
+        </div>
+
+        <div class="model-tree" id="modelTree">
+          <div class="tree-loading">正在加载...</div>
+        </div>
+      </aside>
+
+      <!-- 右侧图表主画布 -->
+      <section class="chart-panel">
+        <div class="chart-toolbar">
+          <div class="toolbar-left">
+            <button id="btnToggleSidebar" class="icon-btn" type="button" title="收起或展开模型栏">☰</button>
+            <button id="btnMobileModels" class="btn btn-subtle btn-sm mobile-only" type="button">选模型</button>
+            <div class="bench-meta">
+              <div class="bench-title-line">
+                <h2 class="bench-title" id="benchTitle">AA Intelligence Index（综合智商·单任务）</h2>
+                <span class="visible-count" id="visibleStat">0 个点</span>
+              </div>
+              <p class="bench-desc" id="benchDesc">加载中...</p>
+            </div>
+          </div>
+
+          <div class="toolbar-right">
+            <button id="btnGreenConfig" class="btn btn-subtle btn-sm" type="button">绿区设置</button>
+
+            <div class="segmented" id="labelModeGroup" role="group" aria-label="标注密度">
+              <button class="seg-btn active" data-mode="concise" type="button">简洁</button>
+              <button class="seg-btn" data-mode="clean" type="button">纯净</button>
+              <button class="seg-btn" data-mode="all" type="button">全部</button>
+            </div>
+
+            <button id="btnUndoHide" class="btn btn-subtle btn-sm" type="button" disabled>撤销删点</button>
+            <button id="btnRestoreAll" class="btn btn-subtle btn-sm" type="button" disabled>
+              恢复已删
+              <span class="hidden-dot" id="hiddenCountBadge" hidden>0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 画布容器 -->
+        <div class="chart-stage" id="chartStage">
+          <div class="brand-focus-bar" id="brandFocusBar" hidden></div>
+          <div class="touch-pair-banner" id="touchPairBanner" hidden>
+            <span id="touchPairBannerText">已选起点，请再点另一个圆点连线对比</span>
+            <button id="btnCancelTouchPair" class="link-btn" type="button">取消</button>
+          </div>
+          <svg id="scatterSvg" class="scatter-svg"></svg>
+          <div class="chart-footnote desktop-only">均匀线性横坐标 · 悬停看详情 · 按住拖到另一点虚线对比 · 双击加入横评 · 右键删除点</div>
+          <div class="watermark">Made by 王纯</div>
+          <div class="pair-dock" id="pairDock" hidden></div>
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-title" id="emptyTitle">当前没有可显示的模型</div>
+            <div class="empty-sub" id="emptySub">请在左侧勾选需要对比的模型档位</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>MIT 开源 · <a href="https://github.com/WangCzzZ/ai-model-value" target="_blank" rel="noopener noreferrer">GitHub 源码</a></span>
+      <span class="footer-sep">·</span>
+      <span>社区友链：<a href="https://linux.do/" target="_blank" rel="noopener noreferrer">LINUX DO — 真诚、友善、团结、专业的中文技术社区</a></span>
+      <span class="footer-sep">·</span>
+      <span><a href="https://www.bilibili.com/video/BV1Aq15z5EDP/" target="_blank" rel="noopener noreferrer">B 站用法简介视频</a></span>
+    </footer>
+  </div>
+
+  <!-- 0 毫秒瞬时极简悬浮卡片 -->
+  <div class="tooltip-card" id="tooltipCard" hidden></div>
+
+  <!-- 绿区设置弹出面板 -->
+  <div class="popover-panel" id="greenPopover" hidden>
+    <div class="popover-title">左上角高性价比绿区范围</div>
+    <div class="popover-sub">以「花费 $0 + 本榜最高分」为理想点，按距左上角由近及远自动划定弧形等距绿区（与双点性价比严格同源，自动剔除天价极值干扰），也可手动设定：</div>
+    <div class="green-mode-list">
+      <label class="radio-row"><input type="radio" name="greenMode" value="p15" /> <span>严选模式（距左上角最近前 15%）</span></label>
+      <label class="radio-row"><input type="radio" name="greenMode" value="p25" /> <span>标准模式（距左上角最近前 25%）</span></label>
+      <label class="radio-row"><input type="radio" name="greenMode" value="p40" checked /> <span>宽松模式（距左上角最近前 40%，推荐）</span></label>
+      <label class="radio-row"><input type="radio" name="greenMode" value="custom" /> <span>手动固定本榜绿区门槛</span></label>
+    </div>
+    <div class="custom-green-inputs" id="customGreenInputs" hidden>
+      <label class="num-field">
+        <span id="customGreenXLabel">最高花费（美元）</span>
+        <input type="number" step="any" id="inpGreenMaxX" placeholder="例如 3" />
+      </label>
+      <label class="num-field">
+        <span id="customGreenYLabel">最低得分</span>
+        <input type="number" step="any" id="inpGreenMinY" placeholder="例如 50" />
+      </label>
+    </div>
+    <div class="popover-actions">
+      <button id="btnResetDeleteHabit" class="link-btn" type="button" hidden>重置删点询问</button>
+      <button id="btnApplyGreen" class="btn btn-dark btn-sm" type="button">应用</button>
+    </div>
+  </div>
+
+  <!-- 右键精准删点 & 加入对比菜单 -->
+  <div class="context-menu" id="contextMenu" hidden>
+    <div class="context-header" id="ctxHeader">模型名称</div>
+    <button class="context-item context-item-accent" id="ctxToggleCompare" type="button">
+      <span class="ctx-icon">⇄</span>
+      <span id="ctxToggleCompareText">加入全榜横评对比</span>
+    </button>
+    <div class="context-divider"></div>
+    <button class="context-item" id="ctxHideOne" type="button">
+      <span class="ctx-icon">×</span>
+      <span>删除这个思考档位</span>
+    </button>
+    <button class="context-item" id="ctxHideFamily" type="button">
+      <span class="ctx-icon">⊘</span>
+      <span id="ctxHideFamilyText">删除该模型全部档位</span>
+    </button>
+    <button class="context-item context-item-danger" id="ctxHideRight" type="button">
+      <span class="ctx-icon">⇥</span>
+      <span id="ctxHideRightText">一键删除右边更贵的点</span>
+    </button>
+  </div>
+
+  <!-- 删除范围确认弹窗 -->
+  <div class="compare-backdrop" id="deleteConfirmModal" hidden>
+    <div class="confirm-sheet" role="dialog" aria-modal="true" aria-label="确认删除范围">
+      <div class="confirm-title">选择删除范围</div>
+      <div class="confirm-desc" id="deleteConfirmDesc">即将删除所选模型点</div>
+      <label class="toggle-item confirm-remember">
+        <input type="checkbox" id="chkRememberDeleteScope" />
+        <span>记住我的操作习惯，以后直接按此方式删除</span>
+      </label>
+      <div class="confirm-actions">
+        <button id="btnDeleteThisBench" class="btn btn-dark" type="button">仅删除当前榜单（可恢复）</button>
+        <button id="btnDeleteAllBenches" class="btn btn-danger-outline" type="button">删除所有榜单的这些点</button>
+        <button id="btnCancelDelete" class="btn btn-subtle" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手机端点击圆点弹出操作底栏 -->
+  <div class="touch-sheet" id="touchSheet" hidden>
+    <div class="touch-sheet-head">
+      <div>
+        <div class="touch-sheet-title" id="touchSheetTitle">模型名称</div>
+        <div class="touch-sheet-sub" id="touchSheetSub">品牌 · 数据</div>
+      </div>
+      <button id="btnCloseTouchSheet" class="summary-remove" type="button">×</button>
+    </div>
+    <div class="touch-sheet-metrics" id="touchSheetMetrics"></div>
+    <div class="touch-sheet-actions">
+      <button id="btnTouchPair" class="btn btn-dark btn-sm" type="button">⇄ 连线对比另一点</button>
+      <button id="btnTouchCompare" class="btn btn-subtle btn-sm" type="button">+ 加入横评</button>
+      <button id="btnTouchDelete" class="btn btn-danger-outline btn-sm" type="button">删除点</button>
+    </div>
+  </div>
+
+  <!-- 全榜横评对比大屏抽屉 -->
+  <div class="compare-backdrop" id="compareModal" hidden>
+    <div class="compare-sheet" role="dialog" aria-modal="true" aria-label="全榜横评对比">
+      <div class="compare-header">
+        <div>
+          <h3 class="compare-title">多模型全榜性价比横评</h3>
+          <p class="compare-sub">横向拉通全部榜单，一眼看清谁得分最高、谁花钱最省、谁的左上角性价比和耗时最占优</p>
+        </div>
+        <div class="compare-header-actions">
+          <button id="btnClearCompare" class="btn btn-subtle btn-sm" type="button">清空对比栏</button>
+          <button id="btnCloseCompare" class="btn btn-dark btn-sm" type="button">返回散点图</button>
+        </div>
+      </div>
+
+      <div class="compare-body" id="compareBody"></div>
+    </div>
+  </div>
+
+  <!-- 首次打开图文并茂 + 动效功能引导弹窗 -->
+  <div class="compare-backdrop" id="guideModal" hidden>
+    <div class="guide-sheet" role="dialog" aria-modal="true" aria-label="功能使用指南">
+      <div class="guide-header">
+        <div>
+          <h3 class="guide-title">帮你找准每个模型的「甜点思考档位」</h3>
+          <p class="guide-sub">把自己平时能用到的模型全填进去，挑出日常工作最值、最省额度的那一档</p>
+        </div>
+        <button id="btnCloseGuideX" class="summary-remove" type="button" title="关闭">×</button>
+      </div>
+
+      <a class="guide-video-banner" href="https://www.bilibili.com/video/BV1Aq15z5EDP/" target="_blank" rel="noopener noreferrer">
+        <span class="guide-video-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+        </span>
+        <div class="guide-video-info">
+          <div class="guide-video-kicker">
+            <span class="guide-video-badge">网站用法简介</span>
+            <span class="guide-video-sub">B站完整图文演示 · 10 分钟看懂怎么用最省额度</span>
+          </div>
+          <div class="guide-video-title">【AI也有“能效”榜？怎样选择模型与档位能更省钱？】</div>
+        </div>
+        <span class="guide-video-cta">立即观看 ↗</span>
+      </a>
+
+      <div class="guide-grid">
+        <!-- 卡片 1（2×2 等大清爽设计：Sonnet 5.5 升档收益衰减曲线 + 核心定位与提示） -->
+        <div class="guide-card">
+          <div class="guide-illus">
+            <svg viewBox="0 0 220 96" fill="none">
+              <line x1="16" y1="82" x2="206" y2="82" stroke="#e2e8f0" stroke-width="1.2"/>
+              <line x1="16" y1="12" x2="16" y2="82" stroke="#e2e8f0" stroke-width="1.2"/>
+              <path d="M26 70 L46 56 L72 34" stroke="#059669" stroke-width="2.2" stroke-linecap="round"/>
+              <path class="anim-dash-flow" d="M72 34 L188 26" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="26" cy="70" r="3" fill="#94a3b8"/>
+              <circle cx="46" cy="56" r="3.5" fill="#10b981"/>
+              <circle class="anim-sweet-ring" cx="72" cy="34" r="9.5" fill="none" stroke="#059669" stroke-width="1.5"/>
+              <circle cx="72" cy="34" r="4.5" fill="#059669"/>
+              <circle cx="188" cy="26" r="4.5" fill="#dc2626"/>
+              <rect x="44" y="13" width="56" height="14" rx="4" fill="#059669"/>
+              <text x="72" y="23" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="600">Xhigh 甜点</text>
+              <rect x="116" y="34" width="88" height="26" rx="5" fill="#fef2f2" stroke="#fecaca"/>
+              <text x="160" y="45" text-anchor="middle" fill="#b91c1c" font-size="7.8" font-weight="700">升 Max 仅涨 +6.2%</text>
+              <text x="160" y="56" text-anchor="middle" fill="#dc2626" font-size="7.6">钱贵 4.3× · 慢 3.6×</text>
+            </svg>
+          </div>
+          <div class="guide-card-title">1. 找准甜点档 · 别无脑开 Max</div>
+          <div class="guide-card-desc">
+            比如 <strong>Sonnet 5.5</strong> 从 Xhigh 升 Max 钱多花 4.3 倍、时间慢 3.6 倍，只涨 6.2%；帮你在手头模型里挑最值的一档（如 Neon Medium vs Hydrogen High）。
+            <span class="guide-note">AA 榜与真实写代码体感有差距，仅供参考，最适合对比<strong>同品牌不同模型及升档收益</strong>。</span>
+          </div>
+        </div>
+
+        <!-- 卡片 2：智能渐变绿区 -->
+        <div class="guide-card">
+          <div class="guide-illus">
+            <svg viewBox="0 0 220 96" fill="none">
+              <defs>
+                <radialGradient id="guideGreenGrad" cx="0%" cy="0%" r="110%">
+                  <stop offset="0%" stop-color="#059669" stop-opacity="0.32"/>
+                  <stop offset="60%" stop-color="#10b981" stop-opacity="0.1"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.01"/>
+                </radialGradient>
+              </defs>
+              <path class="anim-green-zone" d="M14 10 L106 10 L106 18 A92 42 0 0 1 14 60 Z" fill="url(#guideGreenGrad)"/>
+              <line x1="14" y1="84" x2="206" y2="84" stroke="#e2e8f0" stroke-width="1.2"/>
+              <line x1="14" y1="10" x2="14" y2="84" stroke="#e2e8f0" stroke-width="1.2"/>
+              <path d="M106 10 L106 18 A92 42 0 0 1 14 60" fill="none" stroke="#10b981" stroke-dasharray="3 3" opacity="0.78"/>
+              <text x="19" y="22" fill="#047857" font-size="8" font-weight="600">越靠近左上角越划算</text>
+              <path class="anim-draw-line" d="M30 68 L54 32 L120 26 L186 23" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="30" cy="68" r="3.2" fill="#93c5fd"/>
+              <circle cx="54" cy="32" r="4.5" fill="#059669"/>
+              <circle cx="120" cy="26" r="3.5" fill="#60a5fa"/>
+              <circle cx="186" cy="23" r="3.5" fill="#93c5fd"/>
+            </svg>
+          </div>
+          <div class="guide-card-title">2. 左上角弧形绿区与性价比算法</div>
+          <div class="guide-card-desc">以<strong>「花费 $0 + 本榜最高分」</strong>为左上角理想点，在剔除天价极值干扰的统一标尺下，计算每个模型到理想点的综合距离。<strong>离理想点越近，性价比得分越高</strong>；弧形绿区默认圈出最靠左上角的前 40%（颜色越深越划算），两模型拉线对比的性价比与绿区严格同源，绿区内必然高于绿区外。顶部「绿区设置」可调严选或自定义。</div>
+        </div>
+
+        <!-- 卡片 3：右键删除点自动放大重画（无反向回缩伪影） -->
+        <div class="guide-card">
+          <div class="guide-illus">
+            <svg viewBox="0 0 220 96" fill="none">
+              <line x1="14" y1="84" x2="206" y2="84" stroke="#e2e8f0" stroke-width="1.2"/>
+              <line x1="14" y1="10" x2="14" y2="84" stroke="#e2e8f0" stroke-width="1.2"/>
+              <g class="anim-scene-cycle">
+                <circle class="anim-zoom-pt1" cx="34" cy="34" r="4.5" fill="#059669"/>
+                <circle class="anim-zoom-pt2" cx="56" cy="42" r="4.5" fill="#2563eb"/>
+                <circle class="anim-zoom-pt3" cx="76" cy="28" r="4.5" fill="#d97706"/>
+                <g class="anim-del-target">
+                  <circle cx="186" cy="24" r="5.5" fill="#dc2626"/>
+                  <path d="M181 19 L191 29 M191 19 L181 29" stroke="#ffffff" stroke-width="1.6"/>
+                </g>
+              </g>
+              <rect x="108" y="56" width="96" height="20" rx="5" fill="#18181b"/>
+              <text x="156" y="69" text-anchor="middle" fill="#ffffff" font-size="8.2">右键删除 → 坐标放大重画</text>
+            </svg>
+          </div>
+          <div class="guide-card-title">3. 右键精准删点 · 自动放大重画</div>
+          <div class="guide-card-desc">图上<strong>右键任意圆点</strong>可删除单个档位、整个模型或右边更贵的点，坐标立刻自动铺满画布；支持选择仅删本图（可随时恢复）或删除全部榜单。</div>
+        </div>
+
+        <!-- 卡片 4：拖虚线双点对比 + 双击横评 + 左侧强调 -->
+        <div class="guide-card">
+          <div class="guide-illus">
+            <svg viewBox="0 0 220 96" fill="none">
+              <line class="anim-dash-flow" x1="38" y1="62" x2="122" y2="26" stroke="#059669" stroke-width="2.2" stroke-dasharray="5 4"/>
+              <circle cx="38" cy="62" r="8" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
+              <circle cx="38" cy="62" r="4" fill="#2563eb"/>
+              <circle cx="122" cy="26" r="8" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+              <circle cx="122" cy="26" r="4" fill="#d97706"/>
+              <g class="anim-badge-float">
+                <rect x="108" y="44" width="102" height="42" rx="6" fill="#18181b"/>
+                <text x="116" y="59" fill="#38bdf8" font-size="8.4" font-weight="600">● 性价比高 +56%</text>
+                <text x="116" y="74" fill="#fbbf24" font-size="8.4" font-weight="600">● 得分更高 +2.0</text>
+              </g>
+            </svg>
+          </div>
+          <div class="guide-card-title">4. 拖虚线双点对比 · 双击全榜横评</div>
+          <div class="guide-card-desc"><strong>按住一点拖到另一点</strong>在右下角固定双色对比卡片（切榜单也保留连线）；<strong>双击圆点</strong>进全榜横评；左侧「已选」单击模型或档位可多选强调。手机点按圆点即可操作。</div>
+        </div>
+      </div>
+
+      <div class="guide-footer">
+        <label class="toggle-item">
+          <input type="checkbox" id="chkDontShowGuide" checked />
+          <span>下次打开不再自动弹出（可随时点右上角「使用指南」重看）</span>
+        </label>
+        <button id="btnCloseGuide" class="btn btn-dark" type="button">知道了，开始选模型</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="./client.js"></script>
+</body>
+</html>

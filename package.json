@@ -1,0 +1,9 @@
+{
+  "name": "ai-model-value-analyzer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI 模型实战性价比分析工具（AA 榜 + ModelDial 编程榜）",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

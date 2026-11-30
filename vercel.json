@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "framework": null,
+  "outputDirectory": "public",
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 30,
+      "includeFiles": "{fetcher.js,data/seed.json}"
+    }
+  }
+}
