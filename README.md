@@ -6,7 +6,7 @@
 
 ## 🔗 在线体验与视频简介
 
-- **国内直连版（腾讯云 EdgeOne，免梯子）**：https://ai-model-value.edgeone.cool
+- **永久免费公开版（GitHub Pages，免 401）**：https://wangczzz.github.io/ai-model-value/
 - **海外备用版（Vercel）**：https://ai-model-value.vercel.app
 - **B 站完整用法简介视频**：https://www.bilibili.com/video/BV1Aq15z5EDP/
 
