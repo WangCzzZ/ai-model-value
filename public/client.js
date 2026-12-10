@@ -624,23 +624,34 @@ function buildUnifiedValueModel(points, domX, domY) {
   const idealY = ys.length ? Math.max(...ys) : domY.max;
   const yRef = Math.max(1e-9, idealY - domY.min);
 
-  const calcDist = (x, y) => {
-    const dx = Math.max(0, x - xMin) / xRef;
-    const dy = Math.max(0, idealY - y) / yRef;
-    return Math.hypot(dx, dy);
-  };
+  const VALUE_EXP = 2.5;
+  const COST_FLOOR = 0.04;
 
   const calcScore = (x, y) => {
     if (x == null || !Number.isFinite(x) || y == null || !Number.isFinite(y)) return null;
-    // 高分加权能效比：(得分 / 本榜最高分)^1.5 / (花费 / 横向参考标尺)
-    // 1) 同分便宜 5 倍 → 性价比直接高约 5 倍，彻底避免低分段价差被纵向距离淹没
-    // 2) 1.5 次方加权得分 → 防止极低分超便宜模型刷爆性价比，高分甜点主力依然领先
     const safeY = Math.max(0.01, y) / Math.max(1e-9, idealY);
-    const safeX = Math.max(xRef * 0.004, x - xMin) / xRef;
-    return (Math.pow(safeY, 1.5) / safeX) * 10;
+    const normX = Math.max(0, x - xMin) / xRef;
+    return (Math.pow(safeY, VALUE_EXP) / (COST_FLOOR + normX)) * 10;
   };
 
-  return { xMin, xRef, idealY, yRef, calcDist, calcScore };
+  const calcDist = (x, y) => {
+    const s = calcScore(x, y);
+    if (s == null || s <= 0) return Infinity;
+    return 10 / s;
+  };
+
+  const boundaryYAt = (x, sCut) => {
+    const normX = Math.max(0, x - xMin) / xRef;
+    const inner = Math.max(0, (sCut / 10) * (COST_FLOOR + normX));
+    return idealY * Math.pow(inner, 1 / VALUE_EXP);
+  };
+
+  const boundaryXAtTop = (sCut) => {
+    const normX = Math.max(0, (10 / Math.max(1e-9, sCut)) - COST_FLOOR);
+    return xMin + xRef * normX;
+  };
+
+  return { xMin, xRef, idealY, yRef, calcDist, calcScore, boundaryYAt, boundaryXAtTop };
 }
 
 function formatValueIndexDisplay(rawVal) {
@@ -1436,20 +1447,21 @@ function computeGreenZoneBounds(points, domX, domY, benchKey, valueModel) {
     };
   }
 
-  const dists = priced.map(p => valueModel.calcDist(p.x, p.y)).sort((a, b) => a - b);
-  const targetK = Math.max(1, Math.min(priced.length, Math.round(priced.length * ratio)));
-  const rCut = Math.max(0.05, dists[targetK - 1]);
+  const scores = priced.map(p => valueModel.calcScore(p.x, p.y)).filter(v => v != null).sort((a, b) => b - a);
+  const targetK = Math.max(1, Math.min(scores.length, Math.round(scores.length * ratio)));
+  const sCut = Math.max(0.1, scores[targetK - 1]);
 
-  const cutX = valueModel.xMin + rCut * valueModel.xRef;
-  const cutY = Math.max(domY.min, valueModel.idealY - rCut * valueModel.yRef);
-  const isInGreen = p => !p.costUnknown && p.x != null && valueModel.calcDist(p.x, p.y) <= rCut + 1e-9;
+  const cutX = Math.min(domX.max, valueModel.boundaryXAtTop(sCut));
+  const cutY = Math.max(domY.min, Math.min(domY.max, valueModel.boundaryYAt(valueModel.xMin, sCut)));
+  const isInGreen = p => !p.costUnknown && p.x != null && valueModel.calcScore(p.x, p.y) >= sCut - 1e-9;
   const inCnt = priced.filter(isInGreen).length;
 
   return {
     mode: 'arc',
     cutX,
     cutY,
-    rCut,
+    sCut,
+    rCut: null,
     isInGreen,
     tag: `高性价比绿区 (${inCnt}/${points.length})`
   };
@@ -1651,18 +1663,28 @@ function renderChart() {
   }
   parts.push('</g>');
 
-  // 2. 左上角统一等距渐变绿区
+  // 2. 左上角与性价比 100% 同源的等能效渐变绿区
   parts.push('<g class="layer-green-zone">');
-  if (gz.mode === 'arc') {
-    const rightX = pad.left + arcRx;
-    const bottomY = idealPxY + arcRy;
-    const fillPath = `M ${pad.left} ${pad.top} L ${rightX} ${pad.top} L ${rightX} ${idealPxY} A ${arcRx} ${arcRy} 0 0 1 ${pad.left} ${bottomY} Z`;
-    const borderPath = `M ${rightX} ${pad.top} L ${rightX} ${idealPxY} A ${arcRx} ${arcRy} 0 0 1 ${pad.left} ${bottomY}`;
+  if (gz.mode === 'arc' && gz.sCut != null) {
+    const steps = 40;
+    const xEnd = Math.min(domX.max, valueModel.boundaryXAtTop(gz.sCut));
+    const curvePts = [];
+    for (let i = 0; i <= steps; i++) {
+      const xv = domX.min + ((xEnd - domX.min) * i) / steps;
+      const yv = Math.min(domY.max, valueModel.boundaryYAt(xv, gz.sCut));
+      curvePts.push([scaleX(xv), scaleY(yv)]);
+    }
+    const rightX = scaleX(xEnd);
+    const bottomY = curvePts[0][1];
+    const curveCmds = curvePts.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`).join(' ');
+    const fillPath = `M ${pad.left} ${pad.top} L ${rightX.toFixed(1)} ${pad.top} ` +
+      curvePts.slice().reverse().map(pt => `L ${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`).join(' ') + ' Z';
+    const borderPath = `${curveCmds} L ${rightX.toFixed(1)} ${pad.top}`;
     parts.push(`<g clip-path="url(#greenPlotClip)">`);
     parts.push(`<path d="${fillPath}" fill="url(#greenCornerGrad)"/>`);
     parts.push(`<path d="${borderPath}" fill="none" stroke="#059669" stroke-width="1.25" stroke-dasharray="4 4" opacity="0.68"/>`);
     parts.push(`</g>`);
-    if (arcRx > 76 && (bottomY - pad.top) > 24) {
+    if ((rightX - pad.left) > 76 && (bottomY - pad.top) > 24) {
       parts.push(`<text x="${pad.left + 8}" y="${pad.top + 17}" fill="#047857" font-size="11" font-weight="600" opacity="0.9">${gz.tag}</text>`);
     }
     const labelXPos = Math.min(pad.left + plotW - 46, rightX + 4);
