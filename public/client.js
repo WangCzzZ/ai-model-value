@@ -632,8 +632,12 @@ function buildUnifiedValueModel(points, domX, domY) {
 
   const calcScore = (x, y) => {
     if (x == null || !Number.isFinite(x) || y == null || !Number.isFinite(y)) return null;
-    const d = calcDist(x, y);
-    return 10 / (d + 0.05);
+    // 高分加权能效比：(得分 / 本榜最高分)^1.5 / (花费 / 横向参考标尺)
+    // 1) 同分便宜 5 倍 → 性价比直接高约 5 倍，彻底避免低分段价差被纵向距离淹没
+    // 2) 1.5 次方加权得分 → 防止极低分超便宜模型刷爆性价比，高分甜点主力依然领先
+    const safeY = Math.max(0.01, y) / Math.max(1e-9, idealY);
+    const safeX = Math.max(xRef * 0.004, x - xMin) / xRef;
+    return (Math.pow(safeY, 1.5) / safeX) * 10;
   };
 
   return { xMin, xRef, idealY, yRef, calcDist, calcScore };
@@ -1994,8 +1998,12 @@ function buildPairComparisonHtml(a, b, withCloseBtn) {
       if (Math.abs(vA - vB) / Math.max(vA, vB) > 0.01) {
         const aWins = vA > vB;
         const win = aWins ? nameA : nameB;
-        const pct = formatPctGain(Math.max(vA, vB), Math.min(vA, vB));
-        valVerdict = `<span class="pair-verdict ${winClass(aWins)}">${winDot(aWins)}⚡ ${escapeHtml(win)} 性价比高 +${pct}%</span>`;
+        const hi = Math.max(vA, vB);
+        const lo = Math.min(vA, vB);
+        const pct = formatPctGain(hi, lo);
+        const ratio = lo > 0 ? hi / lo : 0;
+        const ratioStr = ratio >= 1.8 ? `（高 ${ratio.toFixed(1)}×）` : '';
+        valVerdict = `<span class="pair-verdict ${winClass(aWins)}">${winDot(aWins)}⚡ ${escapeHtml(win)} 性价比高 +${pct}%${ratioStr}</span>`;
       }
       rows.push(`
         <div class="pair-row">
