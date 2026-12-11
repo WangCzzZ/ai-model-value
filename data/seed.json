@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T23:06:41.221Z",
+  "updatedAt": "2026-12-11T21:40:10.572Z",
   "sources": {
     "aa": {
       "source": "Artificial Analysis (artificialanalysis.ai)",
@@ -38980,16 +38980,16 @@
     },
     "modeldial": {
       "source": "ModelDial Coding Leaderboard (modeldial.com)",
-      "updatedAt": "2026-11-26T02:41:14.286Z",
-      "fetchedAt": "2026-12-01T23:06:41.086Z",
-      "totalModels": 124,
+      "updatedAt": "2026-12-09T07:13:04.266Z",
+      "fetchedAt": "2026-12-11T21:40:10.256Z",
+      "totalModels": 129,
       "benchCounts": {
-        "mdOverall": 106,
-        "mdBackend": 124,
-        "mdFrontend": 124,
-        "mdAesthetic": 124,
-        "mdMaintain": 124,
-        "mdKnowledge": 123
+        "mdOverall": 113,
+        "mdBackend": 129,
+        "mdFrontend": 129,
+        "mdAesthetic": 129,
+        "mdMaintain": 129,
+        "mdKnowledge": 121
       },
       "models": [
         {
@@ -43584,114 +43584,6 @@
           }
         },
         {
-          "id": "md::grok-bot-agent-tools-20261010",
-          "slug": "grok-bot-agent-tools-20261010",
-          "name": "grok-bot (Unknown)",
-          "shortName": "grok-bot (Unknown)",
-          "releaseSlug": "md::grok-bot",
-          "releaseName": "grok-bot",
-          "brandRaw": "SpaceXAI",
-          "brandZh": "xAI (Grok)",
-          "brandOrder": 4,
-          "isCoreBrand": true,
-          "brandColor": "#475569",
-          "effortSlug": "unknown",
-          "effortZh": "Unknown",
-          "effortOrder": 35,
-          "intelligenceIndex": null,
-          "chartDefaultSelected": false,
-          "releaseDate": "2026-08-11",
-          "deprecated": false,
-          "outputSpeed": null,
-          "benchmarks": {
-            "mdOverall": null,
-            "mdBackend": {
-              "x": null,
-              "y": 65,
-              "timeSec": 792,
-              "costUnknown": true
-            },
-            "mdFrontend": {
-              "x": null,
-              "y": 31.05,
-              "timeSec": 231,
-              "costUnknown": true
-            },
-            "mdAesthetic": {
-              "x": null,
-              "y": 68,
-              "timeSec": 231,
-              "costUnknown": true
-            },
-            "mdMaintain": {
-              "x": null,
-              "y": 59,
-              "timeSec": 2372.9,
-              "costUnknown": true
-            },
-            "mdKnowledge": {
-              "x": null,
-              "y": 95,
-              "timeSec": 1349.9,
-              "costUnknown": true
-            }
-          }
-        },
-        {
-          "id": "md::dot-shared-context-20261010",
-          "slug": "dot-shared-context-20261010",
-          "name": "dot (Unknown)",
-          "shortName": "dot (Unknown)",
-          "releaseSlug": "md::dot",
-          "releaseName": "dot",
-          "brandRaw": "其他",
-          "brandZh": "其他",
-          "brandOrder": 99,
-          "isCoreBrand": false,
-          "brandColor": "#475569",
-          "effortSlug": "unknown",
-          "effortZh": "Unknown",
-          "effortOrder": 35,
-          "intelligenceIndex": null,
-          "chartDefaultSelected": false,
-          "releaseDate": "2026-09-29",
-          "deprecated": false,
-          "outputSpeed": null,
-          "benchmarks": {
-            "mdOverall": null,
-            "mdBackend": {
-              "x": null,
-              "y": 85,
-              "timeSec": 186.4,
-              "costUnknown": true
-            },
-            "mdFrontend": {
-              "x": null,
-              "y": 62.59,
-              "timeSec": 152.2,
-              "costUnknown": true
-            },
-            "mdAesthetic": {
-              "x": null,
-              "y": 70,
-              "timeSec": 152.2,
-              "costUnknown": true
-            },
-            "mdMaintain": {
-              "x": null,
-              "y": 73,
-              "timeSec": 549.5,
-              "costUnknown": true
-            },
-            "mdKnowledge": {
-              "x": null,
-              "y": 85,
-              "timeSec": 210.9,
-              "costUnknown": true
-            }
-          }
-        },
-        {
           "id": "md::gemini-4-argon-shared-context-20261012",
           "slug": "gemini-4-argon-shared-context-20261012",
           "name": "Gemini 4 Argon (High)",
@@ -46149,6 +46041,384 @@
               "x": 12.0039,
               "y": 57,
               "timeSec": 4879.1,
+              "costUnknown": false
+            },
+            "mdKnowledge": null
+          }
+        },
+        {
+          "id": "md::openrouter:amazon/ergo-1.0:max",
+          "slug": "openrouter:amazon/ergo-1.0:max",
+          "name": "Amazon Ergo (Max)",
+          "shortName": "Amazon Ergo (Max)",
+          "releaseSlug": "md::amazon/ergo-1.0",
+          "releaseName": "Amazon Ergo",
+          "brandRaw": "其他",
+          "brandZh": "其他",
+          "brandOrder": 99,
+          "isCoreBrand": false,
+          "brandColor": "#475569",
+          "effortSlug": "max",
+          "effortZh": "Max",
+          "effortOrder": 60,
+          "intelligenceIndex": 53.9,
+          "chartDefaultSelected": false,
+          "releaseDate": "2026-12-01",
+          "deprecated": false,
+          "outputSpeed": null,
+          "benchmarks": {
+            "mdOverall": {
+              "x": 11.6912,
+              "y": 53.89,
+              "timeSec": 10322.6,
+              "costUnknown": false
+            },
+            "mdBackend": {
+              "x": 10.4767,
+              "y": 51.96,
+              "timeSec": 9355.5,
+              "costUnknown": false
+            },
+            "mdFrontend": {
+              "x": 0.739,
+              "y": 71.91,
+              "timeSec": 576.4,
+              "costUnknown": false
+            },
+            "mdAesthetic": {
+              "x": 0.739,
+              "y": 31,
+              "timeSec": 576.4,
+              "costUnknown": false
+            },
+            "mdMaintain": {
+              "x": 10.4767,
+              "y": 51,
+              "timeSec": 9355.5,
+              "costUnknown": false
+            },
+            "mdKnowledge": null
+          }
+        },
+        {
+          "id": "md::minimax_test:MiniMax-M78:max",
+          "slug": "minimax_test:MiniMax-M78:max",
+          "name": "MiniMax M4 (Max)",
+          "shortName": "MiniMax M4 (Max)",
+          "releaseSlug": "md::MiniMax-M78",
+          "releaseName": "MiniMax M4",
+          "brandRaw": "MiniMax",
+          "brandZh": "MiniMax",
+          "brandOrder": 22,
+          "isCoreBrand": false,
+          "brandColor": "#475569",
+          "effortSlug": "max",
+          "effortZh": "Max",
+          "effortOrder": 60,
+          "intelligenceIndex": 56.2,
+          "chartDefaultSelected": false,
+          "releaseDate": "2026-12-03",
+          "deprecated": false,
+          "outputSpeed": 195.7,
+          "benchmarks": {
+            "mdOverall": {
+              "x": 8.4696,
+              "y": 56.16,
+              "timeSec": 5597.5,
+              "costUnknown": false
+            },
+            "mdBackend": {
+              "x": 7.7724,
+              "y": 47.83,
+              "timeSec": 3644.5,
+              "costUnknown": false
+            },
+            "mdFrontend": {
+              "x": 0.3691,
+              "y": 80.32,
+              "timeSec": 1126.3,
+              "costUnknown": false
+            },
+            "mdAesthetic": {
+              "x": 0.3691,
+              "y": 33,
+              "timeSec": 1126.3,
+              "costUnknown": false
+            },
+            "mdMaintain": {
+              "x": 7.7724,
+              "y": 57,
+              "timeSec": 3644.5,
+              "costUnknown": false
+            },
+            "mdKnowledge": null
+          }
+        },
+        {
+          "id": "md::mac-gateway:trae-cn/Kuka-T-max:default",
+          "slug": "mac-gateway:trae-cn/Kuka-T-max:default",
+          "name": "Kuka-T (Max)",
+          "shortName": "Kuka-T (Max)",
+          "releaseSlug": "md::trae-cn/Kuka-T-max",
+          "releaseName": "Kuka-T",
+          "brandRaw": "其他",
+          "brandZh": "其他",
+          "brandOrder": 99,
+          "isCoreBrand": false,
+          "brandColor": "#475569",
+          "effortSlug": "max",
+          "effortZh": "Max",
+          "effortOrder": 60,
+          "intelligenceIndex": 55.9,
+          "chartDefaultSelected": false,
+          "releaseDate": "2026-12-03",
+          "deprecated": false,
+          "outputSpeed": null,
+          "benchmarks": {
+            "mdOverall": {
+              "x": null,
+              "y": 55.85,
+              "timeSec": 17412.8,
+              "costUnknown": true
+            },
+            "mdBackend": {
+              "x": null,
+              "y": 45.88,
+              "timeSec": 11224.5,
+              "costUnknown": true
+            },
+            "mdFrontend": {
+              "x": null,
+              "y": 70.91,
+              "timeSec": 2703.2,
+              "costUnknown": true
+            },
+            "mdAesthetic": {
+              "x": null,
+              "y": 37,
+              "timeSec": 2703.2,
+              "costUnknown": true
+            },
+            "mdMaintain": {
+              "x": null,
+              "y": 53,
+              "timeSec": 17412.8,
+              "costUnknown": true
+            },
+            "mdKnowledge": null
+          }
+        },
+        {
+          "id": "md::openrouter:qwen/qwen4-35b-a3b:max",
+          "slug": "openrouter:qwen/qwen4-35b-a3b:max",
+          "name": "Qwen4-35B-A3B (Max)",
+          "shortName": "Qwen4-35B-A3B (Max)",
+          "releaseSlug": "md::qwen/qwen4-35b-a3b",
+          "releaseName": "Qwen4-35B-A3B",
+          "brandRaw": "Alibaba",
+          "brandZh": "千问",
+          "brandOrder": 8,
+          "isCoreBrand": true,
+          "brandColor": "#475569",
+          "effortSlug": "max",
+          "effortZh": "Max",
+          "effortOrder": 60,
+          "intelligenceIndex": 44.2,
+          "chartDefaultSelected": false,
+          "releaseDate": "2026-12-04",
+          "deprecated": false,
+          "outputSpeed": 370.6,
+          "benchmarks": {
+            "mdOverall": {
+              "x": 0.5572,
+              "y": 44.23,
+              "timeSec": 4739.7,
+              "costUnknown": false
+            },
+            "mdBackend": {
+              "x": 0.4061,
+              "y": 29.25,
+              "timeSec": 3613,
+              "costUnknown": false
+            },
+            "mdFrontend": {
+              "x": 0.0365,
+              "y": 60.09,
+              "timeSec": 339.2,
+              "costUnknown": false
+            },
+            "mdAesthetic": {
+              "x": 0.0365,
+              "y": 26,
+              "timeSec": 339.2,
+              "costUnknown": false
+            },
+            "mdMaintain": {
+              "x": 0.4061,
+              "y": 53,
+              "timeSec": 3613,
+              "costUnknown": false
+            },
+            "mdKnowledge": null
+          }
+        },
+        {
+          "id": "md::openrouter:stealth/tinsel-alpha:max",
+          "slug": "openrouter:stealth/tinsel-alpha:max",
+          "name": "Tinsel Alpha (Max)",
+          "shortName": "Tinsel Alpha (Max)",
+          "releaseSlug": "md::stealth/tinsel-alpha",
+          "releaseName": "Tinsel Alpha",
+          "brandRaw": "其他",
+          "brandZh": "其他",
+          "brandOrder": 99,
+          "isCoreBrand": false,
+          "brandColor": "#475569",
+          "effortSlug": "max",
+          "effortZh": "Max",
+          "effortOrder": 60,
+          "intelligenceIndex": 56.3,
+          "chartDefaultSelected": false,
+          "releaseDate": "2026-12-06",
+          "deprecated": false,
+          "outputSpeed": 227.1,
+          "benchmarks": {
+            "mdOverall": {
+              "x": null,
+              "y": 56.31,
+              "timeSec": 7218.6,
+              "costUnknown": true
+            },
+            "mdBackend": {
+              "x": null,
+              "y": 53.54,
+              "timeSec": 5621.9,
+              "costUnknown": true
+            },
+            "mdFrontend": {
+              "x": null,
+              "y": 67.7,
+              "timeSec": 685.9,
+              "costUnknown": true
+            },
+            "mdAesthetic": {
+              "x": null,
+              "y": 31,
+              "timeSec": 685.9,
+              "costUnknown": true
+            },
+            "mdMaintain": {
+              "x": null,
+              "y": 50,
+              "timeSec": 7218.6,
+              "costUnknown": true
+            },
+            "mdKnowledge": null
+          }
+        },
+        {
+          "id": "md::opencode-responses:subq-savant-1.4-free:max",
+          "slug": "opencode-responses:subq-savant-1.4-free:max",
+          "name": "SubQ Savant 1.4 (Max)",
+          "shortName": "SubQ Savant 1.4 (Max)",
+          "releaseSlug": "md::subq-savant-1.4-free",
+          "releaseName": "SubQ Savant 1.4",
+          "brandRaw": "其他",
+          "brandZh": "其他",
+          "brandOrder": 99,
+          "isCoreBrand": false,
+          "brandColor": "#475569",
+          "effortSlug": "max",
+          "effortZh": "Max",
+          "effortOrder": 60,
+          "intelligenceIndex": 37.6,
+          "chartDefaultSelected": false,
+          "releaseDate": "2026-12-02",
+          "deprecated": false,
+          "outputSpeed": 212.2,
+          "benchmarks": {
+            "mdOverall": {
+              "x": null,
+              "y": 37.6,
+              "timeSec": 10064.1,
+              "costUnknown": true
+            },
+            "mdBackend": {
+              "x": null,
+              "y": 30.25,
+              "timeSec": 7800.3,
+              "costUnknown": true
+            },
+            "mdFrontend": {
+              "x": null,
+              "y": 47.59,
+              "timeSec": 460.5,
+              "costUnknown": true
+            },
+            "mdAesthetic": {
+              "x": null,
+              "y": 25,
+              "timeSec": 460.5,
+              "costUnknown": true
+            },
+            "mdMaintain": {
+              "x": null,
+              "y": 51,
+              "timeSec": 10064.1,
+              "costUnknown": true
+            },
+            "mdKnowledge": null
+          }
+        },
+        {
+          "id": "md::openrouter:meta/muse-ember-1.1:free:max",
+          "slug": "openrouter:meta/muse-ember-1.1:free:max",
+          "name": "Muse Ember 1.1 (Max)",
+          "shortName": "Muse Ember 1.1 (Max)",
+          "releaseSlug": "md::meta/muse-ember-1.1:free",
+          "releaseName": "Muse Ember 1.1",
+          "brandRaw": "Meta",
+          "brandZh": "Meta",
+          "brandOrder": 20,
+          "isCoreBrand": false,
+          "brandColor": "#475569",
+          "effortSlug": "max",
+          "effortZh": "Max",
+          "effortOrder": 60,
+          "intelligenceIndex": 55.8,
+          "chartDefaultSelected": false,
+          "releaseDate": "2026-12-09",
+          "deprecated": false,
+          "outputSpeed": 905.2,
+          "benchmarks": {
+            "mdOverall": {
+              "x": 0.4651,
+              "y": 55.8,
+              "timeSec": 2887.5,
+              "costUnknown": false
+            },
+            "mdBackend": {
+              "x": 0.3847,
+              "y": 51.94,
+              "timeSec": 2038.7,
+              "costUnknown": false
+            },
+            "mdFrontend": {
+              "x": 0.0308,
+              "y": 71.57,
+              "timeSec": 218.9,
+              "costUnknown": false
+            },
+            "mdAesthetic": {
+              "x": 0.0308,
+              "y": 30,
+              "timeSec": 218.9,
+              "costUnknown": false
+            },
+            "mdMaintain": {
+              "x": 0.3847,
+              "y": 51,
+              "timeSec": 2038.7,
               "costUnknown": false
             },
             "mdKnowledge": null

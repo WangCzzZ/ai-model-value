@@ -12,6 +12,8 @@ const PREFS_PATH = path.join(DATA_DIR, 'prefs.json');
 
 // AA 官网抓取入口（主入口 + 备用入口）
 const AA_ENTRY_URLS = [
+  'https://artificialanalysis.ai/models',
+  'https://artificialanalysis.ai/leaderboards/models',
   'https://artificialanalysis.ai/evaluations/terminalbench-4-1',
   'https://artificialanalysis.ai/evaluations/frontiercode-2-0',
   'https://artificialanalysis.ai/evaluations/omniscience',
@@ -305,7 +307,7 @@ function calcIntelligenceOutputTokensPerTask(model) {
 
 function extractNextF(html) {
   const chunks = [];
-  const re = /self\.__next_f\.push\(\[1,"([\s\S]*?)"\]\)/g;
+  const re = /self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g;
   let m;
   while ((m = re.exec(html)) !== null) {
     try { chunks.push(JSON.parse('"' + m[1] + '"')); } catch {}
@@ -338,7 +340,8 @@ async function fetchAARaw() {
       const res = await fetchWithTimeout(url, 20000);
       const html = await res.text();
       const rsc = extractNextF(html);
-      const match = rsc.match(/"manifest":\{"path":"([^"]+)","key":"([^"]+)"\}/);
+      let match = rsc.match(/"manifest":\{"path":"([^"]+)","key":"([^"]+)"\}/);
+      if (!match) match = html.match(/manifest\\":\{\\"path\\":\\"([^"\\]+)\\",\\"key\\":\\"([^"\\]+)\\"\}/);
       if (!match) throw new Error('AA 页面结构可能已调整，未找到数据包入口');
       const [, manifestPath, keyHex] = match;
       const dataUrl = manifestPath.startsWith('http') ? manifestPath : `https://artificialanalysis.ai${manifestPath}`;
