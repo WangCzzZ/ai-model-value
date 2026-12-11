@@ -10,55 +10,77 @@ const CACHE_PATH = path.join(DATA_DIR, 'cache.json');
 const SEED_PATH = path.join(DATA_DIR, 'seed.json');
 const PREFS_PATH = path.join(DATA_DIR, 'prefs.json');
 
-// AA 官网抓取入口（主入口 + 备用入口）
-const AA_ENTRY_URLS = [
-  'https://artificialanalysis.ai/models',
-  'https://artificialanalysis.ai/leaderboards/models',
-  'https://artificialanalysis.ai/evaluations/terminalbench-4-1',
-  'https://artificialanalysis.ai/evaluations/frontiercode-2-0',
-  'https://artificialanalysis.ai/evaluations/omniscience',
-  'https://artificialanalysis.ai/evaluations/aa-briefcase'
-];
+// AA 官网抓取入口（新版清单入口 + 全量评测 JSON 接口）
+const AA_LEADERBOARD_URL = 'https://artificialanalysis.ai/leaderboards/models';
+const AA_MODELS_URL = 'https://artificialanalysis.ai/models';
+const AA_EVAL_API_BASE = 'https://artificialanalysis.ai/api/evaluations';
 
 // ModelDial 官方编程榜数据入口
 const MODELDIAL_OVERVIEW_URL = 'https://modeldial.com/data/overview.json';
 
-// AA 各榜单官方任务数（8 个主榜 + 17 个可展开扩展分榜）
-const EVAL_CONFIGS = {
-  terminalBench41: { taskCount: 66, evalSlug: 'terminalbench-4-1', tokenKey: 'terminalBench41' },
-  frontierCode20: { taskCount: 132, evalSlug: 'frontiercode-2-0', tokenKey: 'frontierCode20' },
-  omniscience: { taskCount: 3000, evalSlug: 'omniscience', tokenKey: 'omniscience' },
-  automationBench: { taskCount: 657, evalSlug: 'automationbench-aa', tokenKey: 'automationBench' },
-  briefcase: { taskCount: 91, evalSlug: 'aa-briefcase', tokenKey: 'briefcase' },
-  gdpPdf: { taskCount: 100, evalSlug: 'gdp-pdf', tokenKey: 'gdpPdf' },
-  hleDiamond: { taskCount: 1000, evalSlug: 'hle-diamond', tokenKey: 'hleDiamond' },
-  critptAgenticHard: { taskCount: 40, evalSlug: 'critpt-v2-hard', tokenKey: 'critptAgenticHard' },
-  critptAgentic: { taskCount: 70, evalSlug: 'critpt-v2', tokenKey: 'critptAgentic' },
-  terminalBenchScience: { taskCount: 70, evalSlug: 'terminal-bench-science', tokenKey: 'terminalBenchScience' },
-  gdpval: { taskCount: 220, evalSlug: 'gdpval-aa', tokenKey: 'gdpval' },
-  mlcr: { taskCount: 60, evalSlug: 'mlcr-aa', tokenKey: 'mlcr' },
-  lcr: { taskCount: 100, evalSlug: 'artificial-analysis-long-context-reasoning', tokenKey: 'lcr' },
-  scicode: { taskCount: 288, evalSlug: 'scicode', tokenKey: 'scicode' },
-  frontierphysics: { taskCount: 54, evalSlug: 'frontierphysics', tokenKey: 'frontierphysics' },
-  healthbench: { taskCount: 5000, evalSlug: 'healthbench', tokenKey: 'healthbench' },
-  healthbenchProfessional: { taskCount: 525, evalSlug: 'healthbench-professional', tokenKey: 'healthbenchProfessional' },
-  harveyLab: { taskCount: 120, evalSlug: 'harvey-lab-aa', tokenKey: 'harveyLab' },
-  mka: { taskCount: 200, evalSlug: 'mka', tokenKey: 'mka' },
-  vials: { taskCount: 161, evalSlug: 'vials-aa', tokenKey: 'vials' },
-  aa3d: { taskCount: 55, evalSlug: 'aa-3d', tokenKey: 'aa3d' },
-  hle: { taskCount: 2158, evalSlug: 'humanitys-last-exam', tokenKey: 'hle' }
-};
+// AA 全量带成本评测榜单（42 个分榜 + 综合智商总榜/单任务/输出效率 = 45 个图表）
+const AA_EVAL_SPECS = [
+  // —— 核心主榜 ——
+  { key: 'tb41', evalSlug: 'terminalbench-4-1', taskCount: 66, isPct: true, digits: 2 },
+  { key: 'fc20', evalSlug: 'frontiercode-2-0', taskCount: 132, isPct: true, digits: 2 },
+  { key: 'omni', evalSlug: 'omniscience', taskCount: 3000, isPct: false, digits: 2 },
+  { key: 'auto', evalSlug: 'automationbench-aa', taskCount: 657, isPct: true, digits: 2 },
+  { key: 'brief', evalSlug: 'aa-briefcase', taskCount: 91, isPct: false, digits: 1 },
+  // —— 编程与开发扩展榜 ——
+  { key: 'scicode', evalSlug: 'scicode', taskCount: 288, isPct: true, digits: 2 },
+  { key: 'fc11', evalSlug: 'frontiercode', taskCount: 100, isPct: true, digits: 2 },
+  { key: 'tbHard', evalSlug: 'terminalbench-hard', taskCount: 44, isPct: true, digits: 2 },
+  { key: 'tb40', evalSlug: 'terminalbench-4-0', taskCount: 66, isPct: true, digits: 2 },
+  { key: 'tb21', evalSlug: 'terminalbench-2-1', taskCount: 89, isPct: true, digits: 2 },
+  { key: 'itbench', evalSlug: 'itbench-aa', taskCount: 59, isPct: true, digits: 2 },
+  { key: 'code2video', evalSlug: 'code2video-aa', taskCount: 114, isPct: false, digits: 1 },
+  // —— 办公交付、长文档与智能体 ——
+  { key: 'gdpval', evalSlug: 'gdpval-aa', taskCount: 220, isPct: false, digits: 1 },
+  { key: 'gdpPdf', evalSlug: 'gdp-pdf', taskCount: 100, isPct: true, digits: 2 },
+  { key: 'lcr', evalSlug: 'artificial-analysis-long-context-reasoning', taskCount: 100, isPct: true, digits: 2 },
+  { key: 'mlcr', evalSlug: 'mlcr-aa', taskCount: 60, isPct: true, digits: 2 },
+  { key: 'mka', evalSlug: 'mka', taskCount: 200, isPct: true, digits: 2 },
+  { key: 'analyst', evalSlug: 'aa-analyst-agent', taskCount: 80, isPct: true, digits: 2 },
+  { key: 'calendar', evalSlug: 'aa-calendarbench', taskCount: 13, isPct: true, digits: 2 },
+  { key: 'enterpriseOps', evalSlug: 'enterprise-ops-gym-aa', taskCount: 1117, isPct: true, digits: 2 },
+  { key: 'apexAgents', evalSlug: 'apex-agents-aa', taskCount: 452, isPct: true, digits: 2 },
+  { key: 'tau2', evalSlug: 'tau2-bench', taskCount: 114, isPct: true, digits: 2 },
+  { key: 'tau3Bank', evalSlug: 'tau3-banking', taskCount: 97, isPct: true, digits: 2 },
+  // —— 防瞎编与指令遵循 ——
+  { key: 'ifbench', evalSlug: 'ifbench', taskCount: 294, isPct: true, digits: 2 },
+  // —— 科研与硬核推理 ——
+  { key: 'tbScience', evalSlug: 'terminal-bench-science', taskCount: 70, isPct: true, digits: 2 },
+  { key: 'hleDiamond', evalSlug: 'hle-diamond', taskCount: 1000, isPct: true, digits: 2 },
+  { key: 'critptHard', evalSlug: 'critpt-v2-hard', taskCount: 40, isPct: true, digits: 2 },
+  { key: 'critptV2', evalSlug: 'critpt-v2', taskCount: 70, isPct: true, digits: 2 },
+  { key: 'critpt', evalSlug: 'critpt', taskCount: 70, isPct: true, digits: 2 },
+  { key: 'physics', evalSlug: 'frontierphysics', taskCount: 54, isPct: true, digits: 2 },
+  { key: 'gpqa', evalSlug: 'gpqa-diamond', taskCount: 198, isPct: true, digits: 2 },
+  { key: 'mmmuPro', evalSlug: 'mmmu-pro', taskCount: 1730, isPct: true, digits: 2 },
+  { key: 'hle', evalSlug: 'humanitys-last-exam', taskCount: 2158, isPct: true, digits: 2 },
+  // —— 网络安全与攻防 ——
+  { key: 'cyberIndex', evalSlug: 'artificial-analysis-cyber-index', taskCount: 262, isPct: false, digits: 2 },
+  { key: 'cweBench', evalSlug: 'cwe-bench-aa', taskCount: 120, isPct: true, digits: 2 },
+  { key: 'cybergym', evalSlug: 'cybergym-e2e-aa', taskCount: 131, isPct: true, digits: 2 },
+  { key: 'deepsec', evalSlug: 'deepsecbench-aa', taskCount: 11, isPct: true, digits: 2 },
+  // —— 专业行业（医疗/法律/科研看图/3D） ——
+  { key: 'harvey', evalSlug: 'harvey-lab-aa', taskCount: 120, isPct: true, digits: 2 },
+  { key: 'healthPro', evalSlug: 'healthbench-professional', taskCount: 525, isPct: true, digits: 2 },
+  { key: 'health', evalSlug: 'healthbench', taskCount: 5000, isPct: true, digits: 2 },
+  { key: 'vials', evalSlug: 'vials-aa', taskCount: 161, isPct: true, digits: 2 },
+  { key: 'aa3d', evalSlug: 'aa-3d', taskCount: 55, isPct: false, digits: 1 }
+];
 
 const INTELLIGENCE_INDEX_COMPONENTS = [
-  { evalKey: 'briefcase', tokenKey: 'briefcase', taskCount: 91, taskWeight: 0.15 },
-  { evalKey: 'automationBench', tokenKey: 'automationBench', taskCount: 657, taskWeight: 0.05 },
-  { evalKey: 'terminalBench41', tokenKey: 'terminalBench41', taskCount: 66, taskWeight: 0.10 },
-  { evalKey: 'frontierCode20', tokenKey: 'frontierCode20', taskCount: 132, taskWeight: 0.15 },
-  { evalKey: 'omniscience', tokenKey: 'omniscience', taskCount: 3000, taskWeight: 0.15 },
-  { evalKey: 'gdpPdf', tokenKey: 'gdpPdf', taskCount: 100, taskWeight: 0.05 },
-  { evalKey: 'hleDiamond', tokenKey: 'hleDiamond', taskCount: 1000, taskWeight: 0.10 },
-  { evalKey: 'critptAgenticHard', tokenKey: 'critptAgenticHard', taskCount: 40, taskWeight: 0.10 },
-  { evalKey: 'terminalBenchScience', tokenKey: 'terminalBenchScience', taskCount: 70, taskWeight: 0.15 }
+  { key: 'brief', taskCount: 91, taskWeight: 0.15 },
+  { key: 'auto', taskCount: 657, taskWeight: 0.05 },
+  { key: 'tb41', taskCount: 66, taskWeight: 0.10 },
+  { key: 'fc20', taskCount: 132, taskWeight: 0.15 },
+  { key: 'omni', taskCount: 3000, taskWeight: 0.15 },
+  { key: 'gdpPdf', taskCount: 100, taskWeight: 0.05 },
+  { key: 'hleDiamond', taskCount: 1000, taskWeight: 0.10 },
+  { key: 'critptHard', taskCount: 40, taskWeight: 0.10 },
+  { key: 'tbScience', taskCount: 70, taskWeight: 0.15 }
 ];
 
 // 核心 8 家公司（国外御四家 + 国内 DeepSeek、智谱、Kimi、千问）
@@ -95,7 +117,8 @@ const EFFORT_INFO = {
   'default_reasoning': { zh: 'Reasoning', order: 35 },
   'high': { zh: 'High', order: 40 },
   'xhigh': { zh: 'Xhigh', order: 50 },
-  'max': { zh: 'Max', order: 60 }
+  'max': { zh: 'Max', order: 60 },
+  'persistent': { zh: 'Persistent', order: 70 }
 };
 
 function getBrandInfo(rawName) {
@@ -136,6 +159,10 @@ function getAAEffortInfo(model) {
   if (model.effort && model.effort.slug) {
     return normalizeEffortLabel(model.effort.slug);
   }
+  if (model.suffix) {
+    const first = String(model.suffix).split(',')[0].trim().toLowerCase();
+    if (EFFORT_INFO[first]) return { slug: first, ...EFFORT_INFO[first] };
+  }
   if (model.isReasoning) {
     return { slug: 'default_reasoning', ...EFFORT_INFO.default_reasoning };
   }
@@ -149,162 +176,8 @@ function roundNum(val, digits) {
 }
 
 // ============================================================
-// AA 官网抓取与计算
+// AA 官网抓取与计算（新版清单 + 全量 43 个官方评测 JSON 接口）
 // ============================================================
-function splitCacheTokens(rawCount, cacheHitRate) {
-  if (!rawCount) return null;
-  if (rawCount.cacheableInput == null) {
-    return {
-      nonCacheInput: rawCount.input || 0,
-      cacheRead: 0,
-      cacheWrite: 0,
-      reasoning: rawCount.reasoning || 0,
-      answer: rawCount.answer || 0
-    };
-  }
-  if (cacheHitRate == null) return null;
-  const cacheRead = rawCount.cacheableInput * cacheHitRate;
-  return {
-    nonCacheInput: 0,
-    cacheRead,
-    cacheWrite: (rawCount.input || 0) - cacheRead,
-    reasoning: rawCount.reasoning || 0,
-    answer: rawCount.answer || 0
-  };
-}
-
-function calcTokenCost(split, price) {
-  const inputPrice = price.input;
-  const outputPrice = price.output;
-  const cacheHitPrice = price.cacheHit != null ? price.cacheHit : inputPrice;
-  const cacheWritePrice = price.cacheWrite != null ? price.cacheWrite : inputPrice;
-
-  const nonCacheInput = (split.nonCacheInput / 1e6) * inputPrice;
-  const cacheRead = (split.cacheRead / 1e6) * cacheHitPrice;
-  const cacheWrite = (split.cacheWrite / 1e6) * cacheWritePrice;
-  const reasoning = (split.reasoning / 1e6) * outputPrice;
-  const answer = (split.answer / 1e6) * outputPrice;
-
-  return {
-    total: nonCacheInput + cacheRead + cacheWrite + reasoning + answer,
-    nonCacheInput,
-    cacheRead,
-    cacheWrite,
-    reasoning,
-    answer
-  };
-}
-
-function calcEvalTotalCost(model, evalKey, priceFallbackByModelId) {
-  const cfg = EVAL_CONFIGS[evalKey];
-  if (!cfg) return null;
-  const tokens = model.canonicalEvalTokenCounts && model.canonicalEvalTokenCounts[cfg.tokenKey];
-  if (!tokens) return null;
-  if (model.price1mInputTokens == null || model.price1mOutputTokens == null) return null;
-
-  const split = splitCacheTokens(tokens, model.cacheHitRate);
-  if (!split) return null;
-
-  const primaryPrice = {
-    input: model.price1mInputTokens,
-    output: model.price1mOutputTokens,
-    cacheHit: model.cacheHitPrice,
-    cacheWrite: model.cacheWritePrice
-  };
-
-  const primaryCost = calcTokenCost(split, primaryPrice);
-  const fallbackEntry = priceFallbackByModelId && priceFallbackByModelId[model.id];
-  const fallbackRate = fallbackEntry && fallbackEntry.rateByEval && fallbackEntry.rateByEval[cfg.evalSlug];
-
-  let totalCost = primaryCost.total;
-  if (fallbackRate && fallbackEntry.fallbackPrice) {
-    const fbCost = calcTokenCost(split, fallbackEntry.fallbackPrice);
-    const blend = (p, f, r) => p * (1 - (r || 0)) + f * (r || 0);
-    totalCost =
-      blend(primaryCost.nonCacheInput, fbCost.nonCacheInput, fallbackRate.input) +
-      blend(primaryCost.cacheRead, fbCost.cacheRead, fallbackRate.input) +
-      blend(primaryCost.cacheWrite, fbCost.cacheWrite, fallbackRate.input) +
-      blend(primaryCost.reasoning, fbCost.reasoning, fallbackRate.reasoning) +
-      blend(primaryCost.answer, fbCost.answer, fallbackRate.output);
-  }
-
-  return Number.isFinite(totalCost) && totalCost >= 0 ? totalCost : null;
-}
-
-function calcEvalCostPerTask(model, evalKey, priceFallbackByModelId) {
-  const total = calcEvalTotalCost(model, evalKey, priceFallbackByModelId);
-  if (total == null) return null;
-  const perTask = total / EVAL_CONFIGS[evalKey].taskCount;
-  return Number.isFinite(perTask) && perTask >= 0 ? roundNum(perTask, 5) : null;
-}
-
-function calcIntelligenceIndexCosts(model, priceFallbackByModelId) {
-  let perTaskWeighted = 0;
-  let totalAllEvals = 0;
-  for (const comp of INTELLIGENCE_INDEX_COMPONENTS) {
-    const evalTotal = calcEvalTotalCost(model, comp.evalKey, priceFallbackByModelId);
-    if (evalTotal == null) return null;
-    totalAllEvals += evalTotal;
-    perTaskWeighted += (evalTotal / comp.taskCount) * comp.taskWeight;
-  }
-  return {
-    perTask: roundNum(perTaskWeighted, 5),
-    total: roundNum(totalAllEvals, 2)
-  };
-}
-
-function calcEvalTimePerTask(model, evalKey) {
-  const cfg = EVAL_CONFIGS[evalKey];
-  if (!cfg || !model.outputSpeed || model.outputSpeed <= 0) return null;
-  const raw = model.canonicalEvalTokenCounts && model.canonicalEvalTokenCounts[cfg.tokenKey];
-  if (!raw) return null;
-  let sec = ((raw.answer || 0) + (raw.reasoning || 0)) / cfg.taskCount / model.outputSpeed;
-  if (evalKey === 'briefcase' && model.briefcaseBreakdown && model.briefcaseBreakdown.totalToolMs != null) {
-    sec += (model.briefcaseBreakdown.totalToolMs / cfg.taskCount) / 1000;
-  }
-  return Number.isFinite(sec) && sec > 0 ? roundNum(sec, 1) : null;
-}
-
-function calcIntelligenceTimePerTask(model) {
-  if (!model.outputSpeed || model.outputSpeed <= 0) return null;
-  const counts = model.canonicalEvalTokenCounts;
-  if (!counts) return null;
-  let sec = 0;
-  for (const comp of INTELLIGENCE_INDEX_COMPONENTS) {
-    const raw = counts[comp.tokenKey];
-    if (!raw) return null;
-    sec += (((raw.answer || 0) + (raw.reasoning || 0)) / comp.taskCount / model.outputSpeed) * comp.taskWeight;
-  }
-  return Number.isFinite(sec) && sec > 0 ? roundNum(sec, 1) : null;
-}
-
-function calcIntelligenceTotalTimeSec(model) {
-  if (!model.outputSpeed || model.outputSpeed <= 0) return null;
-  const counts = model.canonicalEvalTokenCounts;
-  if (!counts) return null;
-  let sec = 0;
-  for (const comp of INTELLIGENCE_INDEX_COMPONENTS) {
-    const raw = counts[comp.tokenKey];
-    if (!raw) return null;
-    sec += ((raw.answer || 0) + (raw.reasoning || 0)) / model.outputSpeed;
-  }
-  return Number.isFinite(sec) && sec > 0 ? roundNum(sec, 0) : null;
-}
-
-function calcIntelligenceOutputTokensPerTask(model) {
-  const counts = model.canonicalEvalTokenCounts;
-  if (!counts) return null;
-  let totalOutputPerTask = 0;
-  for (const comp of INTELLIGENCE_INDEX_COMPONENTS) {
-    const raw = counts[comp.tokenKey];
-    if (!raw) return null;
-    const outTokens = ((raw.reasoning || 0) + (raw.answer || 0)) / comp.taskCount;
-    totalOutputPerTask += outTokens * comp.taskWeight;
-  }
-  if (!Number.isFinite(totalOutputPerTask) || totalOutputPerTask <= 0) return null;
-  return roundNum(totalOutputPerTask / 1000, 3);
-}
-
 function extractNextF(html) {
   const chunks = [];
   const re = /self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g;
@@ -333,129 +206,250 @@ async function fetchWithTimeout(url, timeoutMs = 20000) {
   }
 }
 
-async function fetchAARaw() {
-  let lastErr = null;
-  for (const url of AA_ENTRY_URLS) {
-    try {
-      const res = await fetchWithTimeout(url, 20000);
-      const html = await res.text();
-      const rsc = extractNextF(html);
-      let match = rsc.match(/"manifest":\{"path":"([^"]+)","key":"([^"]+)"\}/);
-      if (!match) match = html.match(/manifest\\":\{\\"path\\":\\"([^"\\]+)\\",\\"key\\":\\"([^"\\]+)\\"\}/);
-      if (!match) throw new Error('AA 页面结构可能已调整，未找到数据包入口');
-      const [, manifestPath, keyHex] = match;
-      const dataUrl = manifestPath.startsWith('http') ? manifestPath : `https://artificialanalysis.ai${manifestPath}`;
+async function fetchAAManifest(pageUrl) {
+  const res = await fetchWithTimeout(pageUrl, 20000);
+  const html = await res.text();
+  const rsc = extractNextF(html);
+  let match = rsc.match(/"manifest":\{"path":"([^"]+)","key":"([^"]+)"\}/);
+  if (!match) match = html.match(/manifest\\":\{\\"path\\":\\"([^"\\]+)\\",\\"key\\":\\"([^"\\]+)\\"\}/);
+  if (!match) throw new Error('AA 页面结构可能已调整，未找到数据包入口');
+  const [, manifestPath, keyHex] = match;
+  const dataUrl = manifestPath.startsWith('http') ? manifestPath : `https://artificialanalysis.ai${manifestPath}`;
 
-      const dataRes = await fetchWithTimeout(dataUrl, 25000);
-      const buf = Buffer.from(await dataRes.arrayBuffer());
+  const dataRes = await fetchWithTimeout(dataUrl, 25000);
+  const buf = Buffer.from(await dataRes.arrayBuffer());
 
-      const key = Buffer.from(keyHex, 'hex');
-      const iv = crypto.createHash('sha256').update(key).digest().subarray(0, 12);
-      const tag = buf.subarray(buf.length - 16);
-      const ciphertext = buf.subarray(0, buf.length - 16);
+  const key = Buffer.from(keyHex, 'hex');
+  const iv = crypto.createHash('sha256').update(key).digest().subarray(0, 12);
+  const tag = buf.subarray(buf.length - 16);
+  const ciphertext = buf.subarray(0, buf.length - 16);
 
-      const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
-      decipher.setAuthTag(tag);
-      const gz = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
-      const parsed = JSON.parse(zlib.gunzipSync(gz).toString('utf8'));
-      if (!parsed || !Array.isArray(parsed.models) || parsed.models.length < 10) {
-        throw new Error('AA 数据包内容为空');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  decipher.setAuthTag(tag);
+  const gz = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+  return JSON.parse(zlib.gunzipSync(gz).toString('utf8'));
+}
+
+async function fetchEvalModels(evalSlug) {
+  const url = `${AA_EVAL_API_BASE}/${evalSlug}/models`;
+  const res = await fetchWithTimeout(url, 15000);
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
+}
+
+async function mapWithConcurrency(items, limit, worker) {
+  const results = new Array(items.length);
+  let idx = 0;
+  async function run() {
+    while (idx < items.length) {
+      const cur = idx++;
+      try {
+        results[cur] = await worker(items[cur], cur);
+      } catch {
+        results[cur] = null;
       }
-      return parsed;
-    } catch (err) {
-      lastErr = err;
     }
   }
-  throw lastErr || new Error('无法连接 AA 官网');
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run));
+  return results;
+}
+
+async function fetchAARaw() {
+  // 1) 并行拉取主排行榜清单 + 端点速度/总成本清单 + 全量 43 个官方评测 JSON
+  const allSlugs = [
+    { key: '_ii', evalSlug: 'artificial-analysis-intelligence-index' },
+    ...AA_EVAL_SPECS.map(s => ({ key: s.key, evalSlug: s.evalSlug }))
+  ];
+
+  const [lbRes, modelsRes, evalArrList] = await Promise.all([
+    fetchAAManifest(AA_LEADERBOARD_URL),
+    fetchAAManifest(AA_MODELS_URL).catch(() => []),
+    mapWithConcurrency(allSlugs, 12, item => fetchEvalModels(item.evalSlug))
+  ]);
+
+  const leaderboard = Array.isArray(lbRes) ? lbRes : (lbRes && Array.isArray(lbRes.models) ? lbRes.models : []);
+  if (leaderboard.length < 10) {
+    throw new Error('AA 主排行榜数据包为空');
+  }
+
+  const evalByKey = {};
+  let validEvals = 0;
+  for (let i = 0; i < allSlugs.length; i++) {
+    const arr = evalArrList[i];
+    if (Array.isArray(arr) && arr.length > 0) {
+      evalByKey[allSlugs[i].key] = arr;
+      validEvals++;
+    }
+  }
+  if (validEvals < 5) {
+    throw new Error('AA 评测分榜接口响应异常');
+  }
+
+  return {
+    leaderboard,
+    endpoints: Array.isArray(modelsRes) ? modelsRes : [],
+    evalByKey
+  };
 }
 
 function transformAAData(raw) {
-  const rawModels = raw.models || [];
-  const fallbacks = raw.priceFallbackByModelId || {};
+  const leaderboard = raw.leaderboard || [];
+  const endpoints = raw.endpoints || [];
+  const evalByKey = raw.evalByKey || {};
+
+  // 建立 modelId -> 端点汇总（用于补全 intelligenceIndexCost.total 与 modelSlug）
+  const endpointByModelId = new Map();
+  for (const ep of endpoints) {
+    if (!ep || !ep.modelId) continue;
+    const prev = endpointByModelId.get(ep.modelId);
+    if (!prev || (ep.intelligenceIndexCost && !prev.intelligenceIndexCost)) {
+      endpointByModelId.set(ep.modelId, ep);
+    }
+  }
+
+  // 建立每个分榜的 modelId -> evalRecord 映射，同时收集 releaseDate / effort / slug / chartDefaultSelected
+  const evalMapByKey = {};
+  const metaByModelId = new Map();
+
+  for (const [key, list] of Object.entries(evalByKey)) {
+    const mMap = new Map();
+    for (const rec of list) {
+      if (!rec || !rec.id) continue;
+      mMap.set(rec.id, rec);
+      let meta = metaByModelId.get(rec.id);
+      if (!meta) {
+        meta = {};
+        metaByModelId.set(rec.id, meta);
+      }
+      if (!meta.slug && rec.slug) meta.slug = rec.slug;
+      if (!meta.releaseDate && rec.releaseDate) meta.releaseDate = rec.releaseDate;
+      if (!meta.effort && rec.effort && rec.effort.slug) meta.effort = rec.effort;
+      if (!meta.creator && rec.creator) meta.creator = rec.creator;
+      if (rec.chartDefaultSelected) meta.chartDefaultSelected = true;
+    }
+    evalMapByKey[key] = mMap;
+  }
+
+  const iiMap = evalMapByKey._ii || new Map();
   const models = [];
 
-  for (const m of rawModels) {
-    if (!m || !m.id || !m.creator) continue;
+  for (const m of leaderboard) {
+    if (!m || !m.id) continue;
+    const meta = metaByModelId.get(m.id) || {};
+    const ep = endpointByModelId.get(m.id) || {};
+    const iiRec = iiMap.get(m.id) || null;
 
-    const iiScore = m.intelligenceIndex != null ? roundNum(m.intelligenceIndex, 2) : null;
-    const iiCosts = iiScore != null ? calcIntelligenceIndexCosts(m, fallbacks) : null;
-    const iiOutputK = iiScore != null ? calcIntelligenceOutputTokensPerTask(m) : null;
-    const iiTimeTask = iiScore != null ? calcIntelligenceTimePerTask(m) : null;
-    const iiTimeTotal = iiScore != null ? calcIntelligenceTotalTimeSec(m) : null;
-
-    const tb41Score = m.terminalBench41 != null ? roundNum(m.terminalBench41 * 100, 2) : null;
-    const tb41Cost = tb41Score != null ? calcEvalCostPerTask(m, 'terminalBench41', fallbacks) : null;
-    const tb41Time = tb41Score != null ? calcEvalTimePerTask(m, 'terminalBench41') : null;
-
-    const fc20Score = m.frontierCode20 != null ? roundNum(m.frontierCode20 * 100, 2) : null;
-    const fc20Cost = fc20Score != null ? calcEvalCostPerTask(m, 'frontierCode20', fallbacks) : null;
-    const fc20Time = fc20Score != null ? calcEvalTimePerTask(m, 'frontierCode20') : null;
-
-    const omniScore = m.omniscience != null ? roundNum(m.omniscience, 2) : null;
-    const omniCost = omniScore != null ? calcEvalCostPerTask(m, 'omniscience', fallbacks) : null;
-    const omniTime = omniScore != null ? calcEvalTimePerTask(m, 'omniscience') : null;
-    const omniHallucRate = m.omniscienceBreakdown && m.omniscienceBreakdown.hallucinationRate != null
-      ? m.omniscienceBreakdown.hallucinationRate
+    const outputSpeed = m.outputSpeed != null && Number.isFinite(m.outputSpeed) && m.outputSpeed > 0
+      ? m.outputSpeed
       : null;
-    const omniHonestRate = omniHallucRate != null ? roundNum((1 - omniHallucRate) * 100, 1) : null;
 
-    const autoScore = m.automationBenchPartialScore != null ? roundNum(m.automationBenchPartialScore * 100, 2) : null;
-    const autoCost = autoScore != null ? calcEvalCostPerTask(m, 'automationBench', fallbacks) : null;
-    const autoTime = autoScore != null ? calcEvalTimePerTask(m, 'automationBench') : null;
+    const benchmarks = {};
 
-    const briefScore = m.briefcaseElo != null ? roundNum(m.briefcaseElo, 1) : null;
-    const briefCost = briefScore != null ? calcEvalCostPerTask(m, 'briefcase', fallbacks) : null;
-    const briefTime = briefScore != null ? calcEvalTimePerTask(m, 'briefcase') : null;
+    // 1) 42 个官方分榜（全部采用 AA 官方实测 score、evalCost.total / taskCount、evalTimePerTask）
+    for (const spec of AA_EVAL_SPECS) {
+      const rec = evalMapByKey[spec.key] && evalMapByKey[spec.key].get(m.id);
+      if (!rec || rec.score == null || !Number.isFinite(rec.score)) {
+        benchmarks[spec.key] = null;
+        continue;
+      }
+      const totalCost = rec.evalCost && rec.evalCost.total != null && Number.isFinite(rec.evalCost.total)
+        ? rec.evalCost.total
+        : null;
+      if (totalCost == null || totalCost < 0) {
+        benchmarks[spec.key] = null;
+        continue;
+      }
+      const x = roundNum(totalCost / spec.taskCount, 5);
+      const y = roundNum(spec.isPct ? rec.score * 100 : rec.score, spec.digits);
 
-    const makeAAExtra = (rawScore, evalKey, isPct = true, digits = 2) => {
-      if (rawScore == null || !Number.isFinite(rawScore)) return null;
-      const cost = calcEvalCostPerTask(m, evalKey, fallbacks);
-      if (cost == null) return null;
-      const y = roundNum(isPct ? rawScore * 100 : rawScore, digits);
-      return { x: cost, y, timeSec: calcEvalTimePerTask(m, evalKey) };
-    };
+      let timeSec = null;
+      if (rec.evalTimePerTask != null && Number.isFinite(rec.evalTimePerTask) && rec.evalTimePerTask > 0) {
+        timeSec = roundNum(rec.evalTimePerTask, 1);
+      } else if (outputSpeed && rec.tokenCounts) {
+        const outTok = rec.tokenCounts.outputTokens != null
+          ? rec.tokenCounts.outputTokens
+          : ((rec.tokenCounts.answerTokens || 0) + (rec.tokenCounts.reasoningTokens || 0));
+        if (outTok > 0) {
+          timeSec = roundNum((outTok / spec.taskCount) / outputSpeed, 1);
+        }
+      }
 
-    const benchmarks = {
-      iiTask: iiScore != null && iiCosts != null ? { x: iiCosts.perTask, y: iiScore, timeSec: iiTimeTask } : null,
-      iiTotal: iiScore != null && iiCosts != null ? { x: iiCosts.total, y: iiScore, timeSec: iiTimeTotal } : null,
-      tb41: tb41Score != null && tb41Cost != null ? { x: tb41Cost, y: tb41Score, timeSec: tb41Time } : null,
-      fc20: fc20Score != null && fc20Cost != null ? { x: fc20Cost, y: fc20Score, timeSec: fc20Time } : null,
-      tokens: iiScore != null && iiOutputK != null ? { x: iiOutputK, y: iiScore, timeSec: iiTimeTask } : null,
-      omni: omniScore != null && omniCost != null ? { x: omniCost, y: omniScore, honestRate: omniHonestRate, timeSec: omniTime } : null,
-      auto: autoScore != null && autoCost != null ? { x: autoCost, y: autoScore, timeSec: autoTime } : null,
-      brief: briefScore != null && briefCost != null ? { x: briefCost, y: briefScore, timeSec: briefTime } : null,
-      // 17 个可展开 AA 扩展分榜
-      tbScience: makeAAExtra(m.terminalBenchScience, 'terminalBenchScience', true, 2),
-      hleDiamond: makeAAExtra(m.hleDiamond, 'hleDiamond', true, 2),
-      critptHard: makeAAExtra(m.critptAgenticHard, 'critptAgenticHard', true, 2),
-      critptV2: makeAAExtra(m.critptAgentic, 'critptAgentic', true, 2),
-      gdpPdf: makeAAExtra(m.gdpPdfAllPass, 'gdpPdf', true, 2),
-      gdpval: makeAAExtra(m.gdpval, 'gdpval', false, 1),
-      mlcr: makeAAExtra(m.mlcrOverall, 'mlcr', true, 2),
-      lcr: makeAAExtra(m.lcr, 'lcr', true, 2),
-      scicode: makeAAExtra(m.scicode, 'scicode', true, 2),
-      physics: makeAAExtra(m.frontierphysics, 'frontierphysics', true, 2),
-      health: makeAAExtra(m.healthbench, 'healthbench', true, 2),
-      healthPro: makeAAExtra(m.healthbenchProfessional, 'healthbenchProfessional', true, 2),
-      harvey: makeAAExtra(m.harveyLab, 'harveyLab', true, 2),
-      mka: makeAAExtra(m.mkaClimbWsr, 'mka', true, 2),
-      vials: makeAAExtra(m.vials, 'vials', true, 2),
-      aa3d: makeAAExtra(m.aa3dElo, 'aa3d', false, 1),
-      hle: makeAAExtra(m.hle, 'hle', true, 2)
-    };
+      const pt = { x, y, timeSec };
+      if (spec.key === 'omni' && m.scores && m.scores['omniscience-non-hallucination'] != null) {
+        const nh = m.scores['omniscience-non-hallucination'];
+        if (Number.isFinite(nh)) pt.honestRate = roundNum(nh * 100, 1);
+      }
+      benchmarks[spec.key] = pt;
+    }
+
+    // 2) 综合智商单任务 (iiTask)、综合智商总任务 (iiTotal)、省字不烧额度 (tokens)
+    const iiScore = m.intelligenceIndex != null && Number.isFinite(m.intelligenceIndex)
+      ? roundNum(m.intelligenceIndex, 2)
+      : (iiRec && iiRec.score != null && Number.isFinite(iiRec.score) ? roundNum(iiRec.score, 2) : null);
+
+    const iiCostPerTask = m.intelligenceIndexCostPerTask != null && Number.isFinite(m.intelligenceIndexCostPerTask)
+      ? roundNum(m.intelligenceIndexCostPerTask, 5)
+      : null;
+
+    const iiTimePerTask = m.intelligenceIndexTimePerTask != null && Number.isFinite(m.intelligenceIndexTimePerTask) && m.intelligenceIndexTimePerTask > 0
+      ? roundNum(m.intelligenceIndexTimePerTask, 1)
+      : null;
+
+    const iiTotalCostRaw = (iiRec && iiRec.evalCost && Number.isFinite(iiRec.evalCost.total))
+      ? iiRec.evalCost.total
+      : (ep.intelligenceIndexCost && Number.isFinite(ep.intelligenceIndexCost.total) ? ep.intelligenceIndexCost.total : null);
+    const iiTotalCost = iiTotalCostRaw != null ? roundNum(iiTotalCostRaw, 2) : null;
+
+    // 综合智商总耗时 & 单任务加权平均输出字数（千字）
+    let iiTotalTimeSec = null;
+    if (outputSpeed && iiRec && iiRec.tokenCounts) {
+      const outTok = iiRec.tokenCounts.outputTokens != null
+        ? iiRec.tokenCounts.outputTokens
+        : ((iiRec.tokenCounts.answerTokens || 0) + (iiRec.tokenCounts.reasoningTokens || 0));
+      if (outTok > 0) iiTotalTimeSec = roundNum(outTok / outputSpeed, 0);
+    }
+
+    let iiOutputK = null;
+    if (iiScore != null) {
+      let weightedOut = 0;
+      let complete = true;
+      for (const comp of INTELLIGENCE_INDEX_COMPONENTS) {
+        const rec = evalMapByKey[comp.key] && evalMapByKey[comp.key].get(m.id);
+        const tc = rec && rec.tokenCounts;
+        if (!tc) { complete = false; break; }
+        const outTok = tc.outputTokens != null
+          ? tc.outputTokens
+          : ((tc.answerTokens || 0) + (tc.reasoningTokens || 0));
+        weightedOut += (outTok / comp.taskCount) * comp.taskWeight;
+      }
+      if (complete && Number.isFinite(weightedOut) && weightedOut > 0) {
+        iiOutputK = roundNum(weightedOut / 1000, 3);
+      }
+    }
+
+    benchmarks.iiTask = iiScore != null && iiCostPerTask != null
+      ? { x: iiCostPerTask, y: iiScore, timeSec: iiTimePerTask }
+      : null;
+    benchmarks.iiTotal = iiScore != null && iiTotalCost != null
+      ? { x: iiTotalCost, y: iiScore, timeSec: iiTotalTimeSec }
+      : null;
+    benchmarks.tokens = iiScore != null && iiOutputK != null
+      ? { x: iiOutputK, y: iiScore, timeSec: iiTimePerTask }
+      : null;
 
     if (!Object.values(benchmarks).some(Boolean)) continue;
 
-    const brandRaw = m.creator.name || '其他';
+    const brandRaw = (meta.creator && meta.creator.name) || m.modelCreatorName || '其他';
     const brandInfo = getBrandInfo(brandRaw);
-    const effortInfo = getAAEffortInfo(m);
+    const effortInfo = getAAEffortInfo({ effort: meta.effort, suffix: m.suffix, isReasoning: m.isReasoning });
 
-    const releaseSlug = (m.release && m.release.slug) ? m.release.slug : m.slug;
+    const slug = meta.slug || ep.modelSlug || m.id;
+    const releaseSlug = (m.release && m.release.slug) ? m.release.slug : slug;
     const releaseName = (m.release && m.release.name) ? m.release.name : (m.shortName || m.name);
 
     models.push({
       id: m.id,
-      slug: m.slug,
+      slug,
       name: m.name,
       shortName: m.shortName || m.name,
       releaseSlug,
@@ -464,25 +458,20 @@ function transformAAData(raw) {
       brandZh: brandInfo.label,
       brandOrder: brandInfo.order,
       isCoreBrand: brandInfo.core,
-      brandColor: m.creator.color || '#64748b',
+      brandColor: (meta.creator && meta.creator.color) || m.modelCreatorColor || '#64748b',
       effortSlug: effortInfo.slug,
       effortZh: effortInfo.zh,
       effortOrder: effortInfo.order,
       intelligenceIndex: iiScore,
-      chartDefaultSelected: Boolean(m.chartDefaultSelected),
-      releaseDate: m.releaseDate || null,
+      chartDefaultSelected: Boolean(meta.chartDefaultSelected),
+      releaseDate: meta.releaseDate || null,
       deprecated: Boolean(m.deprecated),
-      outputSpeed: m.outputSpeed != null ? roundNum(m.outputSpeed, 1) : null,
+      outputSpeed: outputSpeed != null ? roundNum(outputSpeed, 1) : null,
       benchmarks
     });
   }
 
-  const benchKeys = [
-    'iiTask', 'iiTotal', 'tb41', 'fc20', 'tokens', 'omni', 'auto', 'brief',
-    'tbScience', 'hleDiamond', 'critptHard', 'critptV2', 'gdpPdf', 'gdpval',
-    'mlcr', 'lcr', 'scicode', 'physics', 'health', 'healthPro', 'harvey',
-    'mka', 'vials', 'aa3d', 'hle'
-  ];
+  const benchKeys = ['iiTask', 'iiTotal', 'tokens', ...AA_EVAL_SPECS.map(s => s.key)];
   const benchCounts = {};
   for (const key of benchKeys) {
     benchCounts[key] = models.filter(m => m.benchmarks[key] != null).length;

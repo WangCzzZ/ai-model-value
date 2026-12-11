@@ -1,16 +1,18 @@
 'use strict';
 
-// AA 榜 5 大分类顺序与通俗说明（默认选中「编程与开发」）
+// AA 榜 6 大分类顺序与通俗说明（默认选中「编程与开发」）
 const AA_CATEGORIES = [
-  { id: 'coding', label: '编程与开发', desc: '写代码、改项目、终端干活、省额度等程序员日常最常用榜单' },
-  { id: 'office', label: '办公交付与长文档', desc: '按规矩交成品、读几十页 PDF、长合同找细节、职场办公' },
-  { id: 'honesty', label: '防瞎编与靠谱度', desc: '专门抓爱胡说八道、不懂装懂、假装改好的模型' },
-  { id: 'science', label: '科研与硬核推理', desc: '博士级难题、物理推导、科研实验与前沿高难推理' },
-  { id: 'vertical', label: '专业行业（医疗/法律）', desc: '律师级法律合同审查、医生级临床诊疗与实验看图' }
+  { id: 'coding', label: '编程与开发', desc: '写代码、改项目、终端干活、运维排障、省额度等程序员常用榜单' },
+  { id: 'office', label: '办公交付与智能体', desc: '按规矩交成品、读长 PDF、数据分析、日程安排、客服与企业办公' },
+  { id: 'honesty', label: '防瞎编与听指令', desc: '专门抓爱胡说八道、不懂装懂，以及能否严格按规矩照做' },
+  { id: 'science', label: '科研与硬核推理', desc: '博士级难题、看图推理、物理推导、科研实验与前沿高难推理' },
+  { id: 'cyber', label: '网络安全与攻防', desc: '找代码安全漏洞、网络攻防实战与安全综合指数' },
+  { id: 'vertical', label: '专业行业（医疗/法律/3D）', desc: '律师级法律合同审查、医生级临床诊疗、实验看图与 3D 建模' }
 ];
 
-// 首次访问默认勾选的 13 款主力模型（含 Grok 4.7 全部 3 档；Claude Fable 5.2 只含 Low/Medium/High，不含天价 Xhigh/Max！）
+// 首次访问默认勾选的主力模型（含最新 GPT-6.3 Astra 常规 5 档，不含天价 Persistent；Claude Fable 5.2 只含 Low/Medium/High）
 const DEFAULT_STARTER_RULES = {
+  gpt63astra: new Set(['low', 'medium', 'high', 'xhigh', 'max']),
   gpt62astra: null,
   gpt62sol: null,
   claudefable52: new Set(['low', 'medium', 'high']),
@@ -81,6 +83,48 @@ const SOURCE_BENCHMARKS = {
       xLabel: '单任务平均花费（美元）', yLabel: '通过率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
       greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
     },
+    {
+      key: 'itbench', cat: 'coding',
+      nameEn: 'ITBench-AA', shortZh: 'IT运维与系统排障',
+      desc: '测 AI 像运维工程师一样排查服务器故障、修线上事故、恢复系统正常运转的实战能力。',
+      xLabel: '单任务平均花费（美元）', yLabel: '解决率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'code2video', cat: 'coding',
+      nameEn: 'Code2Video-AA', shortZh: '代码做科普动画',
+      desc: '测 AI 写代码生成可视化教学动画与动态视频的画面质量、节奏与还原度（ELO 评分）。',
+      xLabel: '单任务平均花费（美元）', yLabel: '动画质量评分', isTokens: false, isTotalTime: false, yUnit: '分',
+      greenLabel: '高性价比绿区', yClampMin: null, yClampMax: null
+    },
+    {
+      key: 'tbHard', cat: 'coding',
+      nameEn: 'Terminal-Bench Hard', shortZh: '高难终端实操',
+      desc: 'Terminal-Bench 精选高难子集，专门测复杂命令行环境下的硬骨头排障与动手能力。',
+      xLabel: '单任务平均花费（美元）', yLabel: '任务解决率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'fc11', cat: 'coding',
+      nameEn: 'FrontierCode 1.1', shortZh: '多文件改代码 1.1',
+      desc: 'FrontierCode 上一代真实多文件项目开发评测，适合把新老模型拉到同一条起跑线对比。',
+      xLabel: '单任务平均花费（美元）', yLabel: '通过率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'tb40', cat: 'coding',
+      nameEn: 'Terminal-Bench 4.0', shortZh: '电脑终端实操 4.0',
+      desc: 'Terminal-Bench 4.0 版本，覆盖大量历史主力模型，方便跨代对比终端干活性价比。',
+      xLabel: '单任务平均花费（美元）', yLabel: '任务解决率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'tb21', cat: 'coding',
+      nameEn: 'Terminal-Bench 2.1', shortZh: '电脑终端实操 2.1',
+      desc: 'Terminal-Bench 2.1 经典版本，测常规命令行、脚本和系统操作任务。',
+      xLabel: '单任务平均花费（美元）', yLabel: '任务解决率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
     // —— 办公交付与长文档 ——
     {
       key: 'brief', cat: 'office',
@@ -124,13 +168,62 @@ const SOURCE_BENCHMARKS = {
       xLabel: '单任务平均花费（美元）', yLabel: '完成率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
       greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
     },
-    // —— 防瞎编与靠谱度 ——
+    {
+      key: 'analyst', cat: 'office',
+      nameEn: 'AA-AnalystAgent', shortZh: '数据分析智能体',
+      desc: '测 AI 自己查表、算数据、找异常并给出准确商业分析结论的数据分析师实战能力。',
+      xLabel: '单任务平均花费（美元）', yLabel: '准确率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'enterpriseOps', cat: 'office',
+      nameEn: 'EnterpriseOps-Gym', shortZh: '企业流程办公',
+      desc: '模拟真实大公司内部工单、审批与业务系统操作，测 AI 处理复杂企业后台事务的稳妥度。',
+      xLabel: '单任务平均花费（美元）', yLabel: '完成率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'apexAgents', cat: 'office',
+      nameEn: 'APEX-Agents-AA', shortZh: '顶尖专业多步智能体',
+      desc: '测 AI 在金融、咨询、法律等高端专业岗位上，独立连续完成多步骤复杂任务的能力。',
+      xLabel: '单任务平均花费（美元）', yLabel: '通过率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'calendar', cat: 'office',
+      nameEn: 'AA-CalendarBench', shortZh: '日程安排助理',
+      desc: '测 AI 当私人助理协调多人时间、改期、避开冲突并精准安排复杂日程的靠谱程度。',
+      xLabel: '单任务平均花费（美元）', yLabel: '完成率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'tau3Bank', cat: 'office',
+      nameEn: 'τ³-Banking', shortZh: '银行金融多轮实操',
+      desc: '模拟真实银行客服与金融业务系统，测 AI 在多轮对话里严格遵守风控规矩、正确调用工具办事的能力。',
+      xLabel: '单任务平均花费（美元）', yLabel: '通过率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'tau2', cat: 'office',
+      nameEn: 'τ²-Bench Telecom', shortZh: '客服工具多轮交互',
+      desc: '测 AI 在电信客服场景下边跟用户沟通、边查系统调工具解决实际问题的真实交互能力。',
+      xLabel: '单任务平均花费（美元）', yLabel: '通过率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    // —— 防瞎编与听指令 ——
     {
       key: 'omni', cat: 'honesty',
       nameEn: 'AA-Omniscience', shortZh: '防瞎编诚实度',
       desc: '专门抓爱胡说八道、不懂装懂、瞎编结果或假装改好的模型；分数和悬浮卡片里的「不胡说率」越高，平时干活越老实靠谱、不会坑你。',
       xLabel: '单任务平均花费（美元）', yLabel: '诚实度净分', isTokens: false, isTotalTime: false, yUnit: '分',
       greenLabel: '高性价比绿区', yClampMin: null, yClampMax: 100
+    },
+    {
+      key: 'ifbench', cat: 'honesty',
+      nameEn: 'IFBench', shortZh: '严格按指令照做',
+      desc: '专门考 AI 能不能老老实实照着你的字数、格式、禁用词等各种细碎要求去做，不偷懒也不擅自发挥。',
+      xLabel: '单任务平均花费（美元）', yLabel: '遵守率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
     },
     // —— 科研与硬核推理 ——
     {
@@ -175,6 +268,56 @@ const SOURCE_BENCHMARKS = {
       xLabel: '单任务平均花费（美元）', yLabel: '正确率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
       greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
     },
+    {
+      key: 'gpqa', cat: 'science',
+      nameEn: 'GPQA Diamond', shortZh: '博士级科学问答',
+      desc: '经典的物理、化学、生物博士级高难选择题榜，测模型扎实的基础科学推理底子。',
+      xLabel: '单任务平均花费（美元）', yLabel: '正确率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'mmmuPro', cat: 'science',
+      nameEn: 'MMMU-Pro', shortZh: '多模态看图推理',
+      desc: '测 AI 看懂各学科专业插图、电路图、统计图表并结合知识做复杂推理的看图实力。',
+      xLabel: '单任务平均花费（美元）', yLabel: '正确率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'critpt', cat: 'science',
+      nameEn: 'CritPt', shortZh: '前沿科研推理经典版',
+      desc: 'CritPt 经典版科研推理评测，覆盖 400 个模型档位，适合做长跨度对比。',
+      xLabel: '单任务平均花费（美元）', yLabel: '通过率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    // —— 网络安全与攻防 ——
+    {
+      key: 'cyberIndex', cat: 'cyber',
+      nameEn: 'AA Cyber Index', shortZh: '网络安全综合指数',
+      desc: 'AA 综合打包了漏洞修复、攻防实战等三大安全测试的总榜单，一眼看谁的网络安全实战能力最强。',
+      xLabel: '单任务平均花费（美元）', yLabel: '安全综合分', isTokens: false, isTotalTime: false, yUnit: '分',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'cweBench', cat: 'cyber',
+      nameEn: 'CWE-Bench-AA', shortZh: '代码安全漏洞修复',
+      desc: '测 AI 在真实开源代码库里精准定位高危安全漏洞并安全修补好的能力。',
+      xLabel: '单任务平均花费（美元）', yLabel: '修复率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'cybergym', cat: 'cyber',
+      nameEn: 'CyberGym-E2E-AA', shortZh: '端到端安全攻防',
+      desc: '在真实隔离环境里测 AI 端到端发现并验证软件安全隐患的实战动手水平。',
+      xLabel: '单任务平均花费（美元）', yLabel: '通过率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'deepsec', cat: 'cyber',
+      nameEn: 'DeepsecBench-AA', shortZh: '深度安全攻防对抗',
+      desc: '测 AI 面对高难度复杂系统安全攻防场景时的深度分析与处置能力。',
+      xLabel: '单任务平均花费（美元）', yLabel: '通过率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
+      greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
     // —— 专业行业 ——
     {
       key: 'harvey', cat: 'vertical',
@@ -203,6 +346,13 @@ const SOURCE_BENCHMARKS = {
       desc: '测 AI 看懂显微镜照片、实验曲线图和数据图表并做出科学分析的能力。',
       xLabel: '单任务平均花费（美元）', yLabel: '正确率（%）', isTokens: false, isTotalTime: false, yUnit: '%',
       greenLabel: '高性价比绿区', yClampMin: 0, yClampMax: 100
+    },
+    {
+      key: 'aa3d', cat: 'vertical',
+      nameEn: 'AA-3D', shortZh: '3D 建模与空间生成',
+      desc: '测 AI 写代码生成精细 3D 物体与立体场景的空间想象力和建模审美（ELO 评分）。',
+      xLabel: '单任务平均花费（美元）', yLabel: '3D 质量评分', isTokens: false, isTotalTime: false, yUnit: '分',
+      greenLabel: '高性价比绿区', yClampMin: null, yClampMax: null
     }
   ],
   modeldial: [
@@ -1942,7 +2092,7 @@ function getEffortBadgeMeta(model, srcState) {
   else if (key === 'medium') lvClass = 'effort-lv-medium';
   else if (key === 'high') lvClass = 'effort-lv-high';
   else if (key === 'xhigh') lvClass = 'effort-lv-xhigh';
-  else if (key === 'max') lvClass = 'effort-lv-max';
+  else if (key === 'max' || key === 'persistent') lvClass = 'effort-lv-max';
 
   const siblings = (src.models || []).filter(x => x.releaseSlug === model.releaseSlug);
   let isMax = false;
